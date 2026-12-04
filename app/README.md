@@ -1,6 +1,6 @@
 # Lanolin AI core
 
-The Python 3.12 CLI reads a local project README and selected file paths, infers languages from file extensions, and prints a validated description and tags as JSON. It uses the same OpenAI-compatible HTTP client for local Ollama and a hosted provider.
+The Python 3.12 CLI describes local projects and lets you review Forgejo metadata proposals before applying them. It uses the same OpenAI-compatible HTTP client for local Ollama and a hosted provider.
 
 ## Install
 
@@ -29,6 +29,7 @@ python -m lanolin describe /path/to/project --private
 - Use `--private` for private projects. The hosted provider refuses them unless you explicitly opt in with `LANOLIN_ALLOW_PRIVATE_TO_REMOTE=true`.
 - `describe` prints `description`, `tags`, and `confidence`. Missing or empty README text yields `"confidence": "low"`. The CLI only reads the README contents. The tree and language summary come from file names.
 - `check-provider` sends a small generic prompt and reports the model and elapsed time. Both commands return a nonzero exit code on failure. Status logs and errors go to stderr.
+- `python -m lanolin propose` reads Forgejo projects and saves `proposals.json`. `python -m lanolin apply` reviews that file and writes approved descriptions and topics. See the [Forgejo token and review setup](../docs/SETUP.md#phase-4--forgejo-metadata-review).
 
 ## Test
 

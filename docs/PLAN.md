@@ -1,6 +1,6 @@
 # Lanolin plan
 
-- Current work covers Phase 3 AI core. Earlier VM and mirror setup steps remain manual.
+- Current work covers Phase 4 Forgejo metadata review. Earlier deployment and live provider checks remain manual.
 - Use `( )` for open steps and `(x)` for completed steps.
 
 ## Phase 1 — Infrastructure
@@ -33,10 +33,10 @@
 
 ## Phase 4 — Descriptions and tags
 
-- ( ) Read READMEs, file trees, and languages through the Forgejo API.
-- ( ) Generate a one-line description and 3–5 topics for each repository.
-- ( ) Have a human review the proposed metadata.
-- ( ) Write reviewed descriptions and topics through the Forgejo API.
+- (x) Implement Forgejo README, file tree, language, and metadata reads.
+- (x) Generate descriptions and topics in a local proposal file and test the read-only workflow.
+- (x) Implement and test preview, confirmation, and description/topic writes with an in-memory Forgejo transport.
+- ( ) Set up the token, review a real proposal, and verify an approved update on the live Forgejo instance.
 
 ## Phase 5 — Sorting and Q&A over repos
 

@@ -7,6 +7,7 @@ from time import perf_counter
 
 import httpx
 
+from . import review
 from .describe import DescribeError, describe
 from .project import read_project
 from .providers import OpenAICompatibleProvider, ProviderError
@@ -22,11 +23,14 @@ def main(argv: list[str] | None = None) -> int:
     describe_parser.add_argument("path", type=Path)
     describe_parser.add_argument("--private", action="store_true", help="Mark the project as private.")
     commands.add_parser("check-provider", help="Test the configured provider.")
+    review.add_commands(commands)
     args = parser.parse_args(argv)
 
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     for library in ("httpx", "httpcore"):
         logging.getLogger(library).setLevel(logging.CRITICAL + 1)
+    if args.command in {"propose", "apply"}:
+        return review.run(args)
     try:
         settings = Settings.from_env()
     except ConfigError as error:
