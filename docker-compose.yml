@@ -1,0 +1,57 @@
+x-logging: &rotated-logs
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  forgejo:
+    image: codeberg.org/forgejo/forgejo:15.0.12
+    restart: unless-stopped
+    # Allow room for Git fetches and packing during repository sync.
+    mem_limit: 768m
+    logging: *rotated-logs
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:3000/api/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    environment:
+      FORGEJO__database__DB_TYPE: sqlite3
+      FORGEJO__server__ROOT_URL: ${ROOT_URL:?Set ROOT_URL in .env to your Tailscale HTTPS URL}
+      FORGEJO__server__DISABLE_SSH: "true"
+    volumes:
+      - ./data/forgejo:/data
+    ports:
+      - "127.0.0.1:${FORGEJO_WEB_PORT:-3000}:3000"
+
+  gitea-mirror:
+    image: ghcr.io/raylabshq/gitea-mirror:v3.65.0
+    restart: unless-stopped
+    # Give Bun and SQLite 512 MiB. Both caps leave about 768 MiB for the 2 GiB VM.
+    mem_limit: 512m
+    logging: *rotated-logs
+    depends_on:
+      forgejo:
+        condition: service_healthy
+    user: "${PUID:-1000}:${PGID:-1000}"
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://localhost:4321}
+      BETTER_AUTH_TRUSTED_ORIGINS: ${BETTER_AUTH_TRUSTED_ORIGINS:-http://localhost:4321}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:-}
+      ENCRYPTION_SECRET: ${ENCRYPTION_SECRET:-}
+    volumes:
+      - ./data/gitea-mirror:/app/data
+    ports:
+      - "127.0.0.1:4321:4321"
+    healthcheck:
+      test: ["CMD", "bun", "-e", "const response = await fetch('http://127.0.0.1:4321/api/health'); process.exit(response.ok ? 0 : 1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
