@@ -1,2 +1,5 @@
 /.env
 /data/
+/app/.venv/
+__pycache__/
+.pytest_cache/

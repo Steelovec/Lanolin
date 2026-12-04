@@ -1,6 +1,6 @@
 # Lanolin plan
 
-- Current work covers Phase 2 repo preparation. Phase 1 VM setup and verification remain manual prerequisites.
+- Current work covers Phase 3 AI core. Earlier VM and mirror setup steps remain manual.
 - Use `( )` for open steps and `(x)` for completed steps.
 
 ## Phase 1 — Infrastructure
@@ -24,11 +24,12 @@
 
 ## Phase 3 — AI core
 
-- ( ) Define a shared OpenAI-compatible provider interface.
-- ( ) Set up the Ollama provider with a small 3–4B model. Exact model is TBD.
-- ( ) Add the API-key provider.
-- ( ) Add a config file to select the provider. File format is TBD.
-- ( ) Test the AI app on one repository.
+- (x) Implement and test a shared OpenAI-compatible provider for Ollama and hosted APIs.
+- (x) Validate provider configuration from the environment and document it in `.env.example`.
+- (x) Add the folder description and provider-check commands. Test both offline with sample projects and an in-memory HTTP transport.
+- ( ) Set up Ollama with a small 3–4B model on the PC and verify it over Tailscale.
+- ( ) Verify the hosted provider with an API key.
+- ( ) Run the AI app on a real repository using the chosen provider.
 
 ## Phase 4 — Descriptions and tags
 

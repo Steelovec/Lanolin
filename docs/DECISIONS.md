@@ -13,3 +13,7 @@
 - **Decision** — Recommend Smart force-push protection. **Reason** — Preserve pre-rewrite history when Gitea Mirror detects it. Forgejo can still pull independently, so keep separate backups. [Force-push protection](https://gitea-mirror.raylabs.io/docs/force-push-protection/)
 - **Decision** — Archive missing-source mirrors on Forgejo. **Reason** — Retain cloneable history after a source disappears. [Cleanup](https://gitea-mirror.raylabs.io/docs/cleanup-and-reconcile/)
 - **Decision** — Cap Forgejo at 768 MiB and Gitea Mirror at 512 MiB. **Reason** — Leave about 768 MiB for Ubuntu, Docker, and Tailscale on a 2 GiB VM.
+- **Decision** — Implement one OpenAI-compatible chat API for Ollama and hosted providers. **Reason** — Both use the same request and response format, so configuration selects the provider. [Ollama compatibility](https://docs.ollama.com/api/openai-compatibility) · [Chat Completions](https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create)
+- **Decision** — Use httpx for provider calls. **Reason** — The shared API needs only an HTTP client with timeouts and a test transport.
+- **Decision** — Validate JSON with Pydantic and retry invalid metadata once. **Reason** — A small model can correct its first answer, while the CLI reports a failure if validation still fails.
+- **Decision** — Block hosted requests for private projects by default. **Reason** — Sending private context to a third party requires explicit opt-in.

@@ -44,3 +44,18 @@
 2. Run `./scripts/backup.sh` and keep a copy of the pre-upgrade archive and Compose file.
 3. Bump the exact image tag in `docker-compose.yml`, then run `docker compose pull` and `docker compose up -d`.
 4. Once the healthchecks settle, run `./scripts/check.sh` on the VM and check that a test mirror still syncs.
+
+## Phase 3 — AI core
+
+### Ollama on your PC
+
+1. Install Ollama and Tailscale on the PC. Join the same tailnet as the VM. For OS-specific installation and service controls, check the current docs. [Ollama installation and settings](https://docs.ollama.com/faq)
+2. Keep Ollama on its default loopback listener at `127.0.0.1:11434`. For private projects, disable Ollama cloud features with `OLLAMA_NO_CLOUD=1` in the Ollama service environment and restart it. Pull a local 3–4B model, for example `ollama pull qwen2.5-coder:3b`. [Ollama local mode](https://docs.ollama.com/faq) · [Example model](https://ollama.com/library/qwen2.5-coder)
+3. On the PC, run `tailscale serve --bg http://127.0.0.1:11434` to proxy Ollama to the tailnet. Use elevated privileges where your OS requires them. Use tailnet policy to allow only the VM and any other intended clients, since Ollama's local endpoint has no authentication. Leave Funnel off. Check the current docs for your PC's Serve support and privilege requirements. [Tailscale Serve](https://tailscale.com/docs/reference/tailscale-cli/serve)
+4. On the VM, follow the [app install instructions](../app/README.md). Export `LANOLIN_PROVIDER=ollama`, `LANOLIN_BASE_URL=https://YOUR-PC.TAILNET.ts.net/v1` using the HTTPS URL shown by Serve, and `LANOLIN_MODEL` with your pulled model's exact name. Leave `LANOLIN_API_KEY` empty. Run `python -m lanolin check-provider` from `app/`. [Ollama OpenAI compatibility](https://docs.ollama.com/api/openai-compatibility)
+
+### Hosted API
+
+1. In the activated app environment, set `LANOLIN_PROVIDER=api`. Set `LANOLIN_BASE_URL` to the provider's HTTPS API base, such as `https://api.openai.com/v1`. Set `LANOLIN_MODEL` to a model that supports Chat Completions with a temperature setting. For model names and endpoints, check the current docs for your provider. [OpenAI Chat Completions](https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create)
+2. Supply the key through a secret manager or an interactive Bash prompt. Run `read -rsp 'Hosted API key: ' LANOLIN_API_KEY; printf '\n'; export LANOLIN_API_KEY`. This keeps the value out of your shell history and files.
+3. Run `python -m lanolin check-provider`, then try `python -m lanolin describe /path/to/project` on a public project. Pass `--private` for any private project. Keep `LANOLIN_ALLOW_PRIVATE_TO_REMOTE=false` unless you intend to send its context to the provider.
