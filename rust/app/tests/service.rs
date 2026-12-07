@@ -209,8 +209,8 @@ async fn repository_actions_cache_metadata_and_stream_commit_scoped_citations() 
 
     library.discover().await.unwrap();
     assert_eq!(
-        hit(&app, "POST", "/repos/me/project/mirror", "").await.0,
-        StatusCode::ACCEPTED
+        hit(&app, "POST", "/repos/me/project/refresh", "").await.0,
+        StatusCode::SEE_OTHER
     );
     assert!(library.process_one(Kind::Metadata, now()).await.unwrap());
     assert!(

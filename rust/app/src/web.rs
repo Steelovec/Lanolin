@@ -11,7 +11,7 @@ use axum::{
     http::{HeaderMap, StatusCode, header},
     middleware::{self, Next},
     response::{
-        Html, IntoResponse, Response, Sse,
+        Html, IntoResponse, Redirect, Response, Sse,
         sse::{Event, KeepAlive},
     },
     routing::{get, post},
@@ -42,6 +42,7 @@ pub fn router(state: Arc<Library>) -> Router {
         .route("/repos/{owner}/{repo}/file/{sha}/{*path}", get(file))
         .route("/repos/{owner}/{repo}/{action}", post(enqueue))
         .route("/repos/{owner}/{repo}/chat", post(chat))
+        .route("/repos/{owner}/{repo}/refresh", post(refresh))
         .route(
             "/assets/lanolin.css",
             get(|| async {
@@ -498,10 +499,10 @@ struct Repo {
 async fn cached_repo(
     library: &Library,
     repo: &Repository,
-    sha: &str,
+    sha: Option<&str>,
 ) -> Result<CachedRepo, WebError> {
     Ok(sqlx::query_as(&format!(
-        "{CATALOG} WHERE repositories.full_name = ?2 AND host_id = ?3 AND head_sha = ?4"
+        "{CATALOG} WHERE repositories.full_name = ?2 AND host_id = ?3 AND (?4 IS NULL OR head_sha = ?4)"
     ))
     .bind(library.ai.embedding_model())
     .bind(&repo.full_name)
@@ -520,7 +521,7 @@ async fn repo(
     let name = full_name(owner, repo)?;
     let (repo, sha) = library.current(&name).await?;
     let sha = sha.unwrap_or_default();
-    let cached = cached_repo(&library, &repo, &sha).await?;
+    let cached = cached_repo(&library, &repo, Some(&sha)).await?;
     let (description, tags) = display_metadata(&library, &repo, &cached);
     render(Repo {
         url: repository_path(&name).map_err(|_| WebError::NotFound)?,
@@ -623,10 +624,9 @@ async fn file(
 #[derive(Template)]
 #[template(path = "actions.html")]
 struct Actions {
-    url: String,
-    sha: String,
+    preparation: Readiness,
+    description: String,
     tags: Vec<String>,
-    status: String,
 }
 
 async fn status(
@@ -634,48 +634,31 @@ async fn status(
     Path((owner, repo)): Path<(String, String)>,
 ) -> Result<Html<String>, WebError> {
     let name = full_name(owner, repo)?;
-    let (repo, sha) = library.current(&name).await?;
-    let sha = sha.unwrap_or_default();
-    let tags = library
-        .metadata(&name, &sha, repo.id)
-        .await?
-        .map(|metadata| metadata.tags)
-        .unwrap_or_default();
-    let pending: Vec<(String, String)> = sqlx::query_as(
-        "SELECT kind, state FROM jobs JOIN repositories USING(full_name)
-         WHERE full_name = ? AND host_id = ? AND (commit_sha = ? OR kind = 'mirror') ORDER BY kind",
-    )
-    .bind(&name)
-    .bind(repo.id)
-    .bind(&sha)
-    .fetch_all(&library.db)
-    .await
-    .map_err(DbError::from)?;
-    let status = pending
-        .into_iter()
-        .map(|(kind, state)| {
-            let label = match kind.as_str() {
-                "mirror" => "Mirror",
-                "index" => "File index",
-                _ => "Metadata",
-            };
-            let state = match state.as_str() {
-                "running" => "working",
-                "done" if kind == "mirror" => "sync requested",
-                "done" => "ready",
-                "failed" => "failed. Retry when the service is available.",
-                _ => "queued",
-            };
-            format!("{label} {state}")
-        })
-        .collect::<Vec<_>>()
-        .join(" · ");
+    let repo = library.git.repository(&name).await?;
+    if repo.full_name != name {
+        return Err(WebError::NotFound);
+    }
+    let cached = cached_repo(&library, &repo, None).await?;
+    let (description, tags) = display_metadata(&library, &repo, &cached);
     render(Actions {
-        url: repository_path(&name).map_err(|_| WebError::NotFound)?,
-        sha,
+        preparation: readiness(&library, &repo, &cached),
+        description,
         tags,
-        status,
     })
+}
+
+async fn refresh(
+    State(library): State<Arc<Library>>,
+    Path((owner, repo)): Path<(String, String)>,
+    headers: HeaderMap,
+) -> Result<Response, WebError> {
+    let name = full_name(owner, repo)?;
+    library.refresh(&name).await?;
+    if headers.contains_key("hx-request") {
+        Ok((StatusCode::ACCEPTED, "Refresh queued.").into_response())
+    } else {
+        Ok(Redirect::to(&repository_path(&name).map_err(|_| WebError::NotFound)?).into_response())
+    }
 }
 
 async fn enqueue(

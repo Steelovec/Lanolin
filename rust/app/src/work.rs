@@ -139,6 +139,7 @@ impl Library {
         connection: &mut sqlx::SqliteConnection,
         repo: &Repository,
         sha: Option<&str>,
+        retry_failed: bool,
     ) -> Result<(), WorkError> {
         db::record_repository(connection, &repo.full_name, repo.id, sha).await?;
         if let Some(sha) = sha
@@ -155,13 +156,32 @@ impl Library {
                  )
                  ON CONFLICT(full_name, commit_sha, kind) DO UPDATE SET
                     state = 'queued', attempts = 0, available_at = excluded.available_at
-                 WHERE jobs.kind = 'index' AND jobs.state = 'done'",
+                 WHERE (jobs.kind = 'index' AND jobs.state = 'done')
+                    OR (jobs.state = 'failed' AND ?)",
             )
             .bind(now()).bind(&repo.full_name).bind(repo.id).bind(sha)
             .bind(now()).bind(&repo.full_name).bind(repo.id).bind(sha)
             .bind(&repo.full_name).bind(sha).bind(self.ai.embedding_model())
+            .bind(retry_failed)
             .execute(&mut *connection).await.map_err(DbError::from)?;
         }
+        Ok(())
+    }
+
+    pub async fn refresh(&self, name: &str) -> Result<(), WorkError> {
+        let (repo, sha) = self.current(name).await?;
+        let mut transaction = self
+            .db
+            .begin_with("BEGIN IMMEDIATE")
+            .await
+            .map_err(DbError::from)?;
+        self.observe(&mut transaction, &repo, sha.as_deref(), true)
+            .await?;
+        if repo.mirror {
+            jobs::request_mirror_on(&mut transaction, name, now()).await?;
+        }
+        transaction.commit().await.map_err(DbError::from)?;
+        self.stats().checked_at.insert(repo.id, now());
         Ok(())
     }
 
@@ -197,6 +217,7 @@ impl Library {
                         &mut transaction,
                         &repo,
                         head.as_ref().map(|commit| commit.sha.as_str()),
+                        false,
                     )
                     .await?;
                     checked.push((repo.id, now()));

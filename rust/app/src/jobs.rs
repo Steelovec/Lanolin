@@ -35,6 +35,17 @@ pub async fn enqueue(
     commit_sha: &str,
     now: i64,
 ) -> Result<(), DbError> {
+    let mut connection = pool.acquire().await?;
+    enqueue_on(&mut connection, kind, full_name, commit_sha, now).await
+}
+
+async fn enqueue_on(
+    connection: &mut sqlx::SqliteConnection,
+    kind: Kind,
+    full_name: &str,
+    commit_sha: &str,
+    now: i64,
+) -> Result<(), DbError> {
     sqlx::query(
         "INSERT INTO jobs(full_name, commit_sha, kind, available_at) VALUES (?, ?, ?, ?)
         ON CONFLICT(full_name, commit_sha, kind) DO UPDATE SET
@@ -45,7 +56,7 @@ pub async fn enqueue(
     .bind(commit_sha)
     .bind(kind.name())
     .bind(now)
-    .execute(pool)
+    .execute(connection)
     .await?;
     Ok(())
 }
@@ -105,6 +116,14 @@ pub async fn settle(
 /// Queue one explicit pull-mirror sync. Pending requests for the same repository coalesce.
 pub async fn request_mirror(pool: &SqlitePool, full_name: &str, now: i64) -> Result<(), DbError> {
     enqueue(pool, Kind::Mirror, full_name, "", now).await
+}
+
+pub async fn request_mirror_on(
+    connection: &mut sqlx::SqliteConnection,
+    full_name: &str,
+    now: i64,
+) -> Result<(), DbError> {
+    enqueue_on(connection, Kind::Mirror, full_name, "", now).await
 }
 
 #[cfg(test)]

@@ -4,15 +4,27 @@
 <header class="repo-header">
   <p class="back"><a href="/">Repositories</a></p>
   <h1>{{ name }}</h1>
+  <details class="repo-menu">
+    <summary>Repository menu</summary>
+    <form action="{{ url }}/refresh" method="post" hx-post="{{ url }}/refresh" hx-target="#message">
+      <button type="submit">Refresh now</button>
+    </form>
+  </details>
+  <div id="message" role="status"></div>
+  <div id="repo-summary">
   {% if !description.is_empty() %}<p class="description">{{ description }}</p>{% endif %}
   {% if !tags.is_empty() %}
   <ul class="tags" aria-label="Tags">
     {% for tag in tags %}<li>{{ tag }}</li>{% endfor %}
   </ul>
   {% endif %}
+  </div>
 </header>
 <section class="chat">
   <h2>Ask about this repo</h2>
+  <div id="actions" hx-get="{{ url }}/status" hx-trigger="load, every 4s">
+    <p>Checking whether this repo is ready for questions…</p>
+  </div>
   {% if sha.is_empty() %}
   <p>Chat becomes available once the repository has a commit.</p>
   {% else %}
@@ -26,9 +38,6 @@
   <ol id="sources" aria-label="File citations"></ol>
   {% endif %}
 </section>
-<div id="actions" hx-get="{{ url }}/status" hx-trigger="load, every 4s">
-  <p>Loading repository status…</p>
-</div>
 <details class="repo-files">
   <summary hx-get="{{ url }}/files" hx-trigger="click once" hx-target="#repo-files">Files and README</summary>
   <div id="repo-files"></div>
