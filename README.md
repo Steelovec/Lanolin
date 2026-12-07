@@ -23,6 +23,8 @@ Install a Rust toolchain with Cargo, rustfmt, and Clippy. The bundled SQLite and
 
 Keep credentials in the process environment or private `.env`. Use the default loopback listener or expose it through a private, access-controlled proxy. Any user who can reach the UI can browse repositories accessible to the configured token.
 
+Stop Lanolin before copying its SQLite database as a file, or use an SQLite-aware backup. The Compose backup script only stops Forgejo and Gitea Mirror.
+
 ## Run
 
 From the repository root:

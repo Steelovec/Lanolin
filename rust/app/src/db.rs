@@ -13,6 +13,8 @@ static MIGRATIONS: Migrator = sqlx::migrate!();
 pub enum DbError {
     #[error("could not initialize sqlite-vec")]
     Vector,
+    #[error("could not create the Lanolin database file")]
+    File(#[from] std::io::Error),
     #[error("Lanolin database operation failed")]
     Query(#[from] sqlx::Error),
     #[error("Lanolin database migration failed")]
@@ -21,6 +23,8 @@ pub enum DbError {
 
 pub async fn open(path: &Path) -> Result<SqlitePool, DbError> {
     crate::retrieval::register()?;
+    #[cfg(unix)]
+    create_private_file(path)?;
     let options = SqliteConnectOptions::new()
         .filename(path)
         .create_if_missing(true)
@@ -30,6 +34,22 @@ pub async fn open(path: &Path) -> Result<SqlitePool, DbError> {
     let pool = SqlitePoolOptions::new().connect_with(options).await?;
     MIGRATIONS.run(&pool).await?;
     Ok(pool)
+}
+
+#[cfg(unix)]
+fn create_private_file(path: &Path) -> Result<(), DbError> {
+    use std::{fs::OpenOptions, io::ErrorKind, os::unix::fs::OpenOptionsExt};
+
+    match OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .mode(0o600)
+        .open(path)
+    {
+        Ok(_) => Ok(()),
+        Err(error) if error.kind() == ErrorKind::AlreadyExists => Ok(()),
+        Err(error) => Err(error.into()),
+    }
 }
 
 /// Cache state belongs to a repository identity. Names can be reused by the Git host.
@@ -67,6 +87,14 @@ mod tests {
         let directory = tempfile::tempdir().unwrap();
         let db_path = directory.path().join("lanolin.db");
         let pool = open(&db_path).await.unwrap();
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            assert_eq!(
+                std::fs::metadata(&db_path).unwrap().permissions().mode() & 0o777,
+                0o600
+            );
+        }
         set_repository(&pool, "owner/name", 1, Some("commit-a"))
             .await
             .unwrap();

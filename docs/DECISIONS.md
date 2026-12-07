@@ -14,6 +14,7 @@
 - Use axum 0.8, Askama, and a locally served htmx 2.0.11 asset. Use POST for questions to keep them out of URLs and send answers and file/line citations as SSE events. Default to single-user loopback access through the existing private deployment model.
 - Use separate Ollama and hosted implementations over their common OpenAI-compatible API. Preserve the private-content opt-in for hosted AI and recheck repository identity and privacy before egress. Retry temporary provider failures using the persistent job queue.
 - Store embeddings in the Lanolin database and use sqlite-vec cosine scoring after filtering by repository identity, commit, and model. This allows different embedding dimensions across models. Index up to 40 supported text files per commit, 240 lines per file, with paths and line ranges for citations.
+- Create new database files with mode 0600 on Unix because the index can include private repository excerpts. Use SQLite's extension registration ABI for the bundled sqlite-vec code. Verification used single-core Cargo builds after intermittent compiler crashes on this machine.
 - Keep `describe` and `check-provider` as Rust CLI commands. Replace `propose` with local job submission and retire Forgejo writes from `apply`. The 15 recorded CLI cases cover validation and a connection error. The [lift ledger](../rust/DECISIONS.md) documents the Python API, CLI family, and error obligations outside that recording. The integration test covers the new successful web, Git host, and model flows.
 
 ## Existing deployment and Python implementation

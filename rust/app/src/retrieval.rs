@@ -9,6 +9,7 @@ use sqlx::{Sqlite, SqlitePool, Transaction};
 
 use crate::db::DbError;
 
+// SAFETY: This declaration matches the sqlite-vec C entry point linked by the sqlite_vec crate.
 unsafe extern "C" {
     fn sqlite3_vec_init(
         db: *mut sqlite3,

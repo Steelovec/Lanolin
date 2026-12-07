@@ -1,7 +1,7 @@
 # Lanolin plan
 
 - Done — Setup and inventory, both deterministic gates, SQLite and mirror tests, the web service, and Rust CLI cutover. All 15 CLI cases passed without fallback. Playwright verified indexing and chat with file citations on a mocked repository.
-- In progress — Run `app lift` and verify the lifted app.
+- In progress — Rerun `app lift` after documenting the sqlite-vec FFI. The first staged build passed every replay with Python hidden.
 - Next — Remove the Python source in its own commit after verification.
 - Use `( )` for open steps and `(x)` for completed steps.
 
