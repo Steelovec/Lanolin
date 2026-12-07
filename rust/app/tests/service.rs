@@ -79,7 +79,14 @@ async fn remote(State(state): State<Arc<Fixture>>, request: Request) -> Response
         }
         "/v1/embeddings" => {
             state.embeddings.fetch_add(1, Ordering::SeqCst);
-            json!({"data":[{"embedding":[0.8,0.2]}]})
+            let bytes = to_bytes(request.into_body(), 100_000).await.unwrap();
+            let request: Value = serde_json::from_slice(&bytes).unwrap();
+            let count = request["input"].as_array().map_or(1, Vec::len);
+            let data: Vec<_> = (0..count)
+                .rev()
+                .map(|index| json!({"index":index,"embedding":[0.8,0.2]}))
+                .collect();
+            json!({"data":data})
         }
         "/v1/chat/completions" => {
             let bytes = to_bytes(request.into_body(), 100_000).await.unwrap();
@@ -158,6 +165,8 @@ async fn repository_actions_cache_metadata_and_stream_commit_scoped_citations() 
         ai: ai::configured(settings, "fixture-embedding".into()).unwrap(),
         max_input_chars: 6000,
         max_file_bytes: 128 * 1024,
+        embedding_parallelism: 3,
+        job_timeout: std::time::Duration::from_secs(720),
     });
     let app = web::router(library.clone());
 

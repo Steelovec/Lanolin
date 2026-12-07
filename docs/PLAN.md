@@ -9,7 +9,7 @@
 
 - (x) Automatically prepare repositories and filter index inputs.
 - (x) Reuse embeddings for unchanged files.
-- ( ) Batch and parallelize embeddings with bounded retries.
+- (x) Batch and parallelize embeddings with bounded retries.
 - ( ) Generate metadata with a short, no-thinking prompt.
 - ( ) Bound chat context and stream answers.
 - ( ) Report job timings and queue status.

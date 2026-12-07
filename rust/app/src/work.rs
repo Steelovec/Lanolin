@@ -4,7 +4,7 @@ use std::{
     time::{Duration, SystemTime, UNIX_EPOCH},
 };
 
-use futures_util::{StreamExt, stream};
+use futures_util::{StreamExt, TryStreamExt, stream};
 use sqlx::SqlitePool;
 use thiserror::Error;
 
@@ -23,6 +23,8 @@ pub struct Library {
     pub ai: Box<dyn Ai>,
     pub max_input_chars: usize,
     pub max_file_bytes: usize,
+    pub embedding_parallelism: usize,
+    pub job_timeout: Duration,
 }
 
 #[derive(Debug, Error)]
@@ -307,7 +309,7 @@ impl Library {
                 Err(error) => return Err(error.into()),
             }
         }
-        let mut chunks = Vec::new();
+        let mut sources = Vec::new();
         let mut unchanged = Vec::new();
         for entry in tree {
             if entry
@@ -336,19 +338,39 @@ impl Library {
                 if content.trim().is_empty() {
                     continue;
                 }
-                self.verify_identity(name, repo.id).await?;
-                let embedding = self.ai.embed(&content).await?;
-                chunks.push(VectorChunk {
-                    source: Source {
-                        path: self.redact(&entry.path),
-                        line_start: (index * 30 + 1) as i64,
-                        line_end: (index * 30 + lines.len()) as i64,
-                        content,
-                    },
-                    embedding,
+                sources.push(Source {
+                    path: self.redact(&entry.path),
+                    line_start: (index * 30 + 1) as i64,
+                    line_end: (index * 30 + lines.len()) as i64,
+                    content,
                 });
             }
         }
+        let mut sources = sources.into_iter();
+        let batches = std::iter::from_fn(|| {
+            let batch: Vec<_> = sources.by_ref().take(8).collect();
+            (!batch.is_empty()).then_some(batch)
+        });
+        let chunks: Vec<VectorChunk> = stream::iter(batches)
+            .map(|batch| async move {
+                self.verify_identity(name, repo.id).await?;
+                let texts: Vec<_> = batch.iter().map(|source| source.content.as_str()).collect();
+                let embeddings = self.ai.embed_batch(&texts).await?;
+                if embeddings.len() != batch.len() {
+                    return Err(WorkError::Ai(AiError::Response));
+                }
+                Ok(batch
+                    .into_iter()
+                    .zip(embeddings)
+                    .map(|(source, embedding)| VectorChunk { source, embedding })
+                    .collect::<Vec<_>>())
+            })
+            .buffer_unordered(self.embedding_parallelism)
+            .try_fold(Vec::new(), |mut chunks, batch| async {
+                chunks.extend(batch);
+                Ok(chunks)
+            })
+            .await?;
         let mut transaction = self
             .db
             .begin_with("BEGIN IMMEDIATE")
@@ -377,12 +399,12 @@ impl Library {
         let Some(job) = jobs::claim(&self.db, kind, time).await? else {
             return Ok(false);
         };
-        let result = tokio::time::timeout(Duration::from_secs(720), self.run_job(kind, &job))
+        let result = tokio::time::timeout(self.job_timeout, self.run_job(kind, &job))
             .await
             .unwrap_or(Err(WorkError::Timeout));
         let outcome = match result {
             Ok(()) => Outcome::Done,
-            Err(error) if error.retry() => Outcome::Retry,
+            Err(error) if error.retry() && job.attempts < 3 => Outcome::Retry,
             Err(_) => Outcome::Failed,
         };
         jobs::settle(&self.db, &job, outcome, time.max(now())).await?;

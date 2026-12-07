@@ -46,6 +46,13 @@ pub trait Ai: Send + Sync {
     async fn complete(&self, system: &str, data: &str) -> Result<String, AiError>;
     async fn stream(&self, system: &str, data: &str) -> Result<TextStream, AiError>;
     async fn embed(&self, text: &str) -> Result<Vec<f32>, AiError>;
+    async fn embed_batch(&self, texts: &[&str]) -> Result<Vec<Vec<f32>>, AiError> {
+        let mut vectors = Vec::with_capacity(texts.len());
+        for text in texts {
+            vectors.push(self.embed(text).await?);
+        }
+        Ok(vectors)
+    }
 }
 
 struct OpenAi {
@@ -98,6 +105,9 @@ impl Ai for Ollama {
     async fn embed(&self, text: &str) -> Result<Vec<f32>, AiError> {
         self.0.embed(text).await
     }
+    async fn embed_batch(&self, texts: &[&str]) -> Result<Vec<Vec<f32>>, AiError> {
+        self.0.embeddings(json!(texts), texts.len()).await
+    }
 }
 
 #[async_trait]
@@ -122,6 +132,9 @@ impl Ai for Hosted {
     }
     async fn embed(&self, text: &str) -> Result<Vec<f32>, AiError> {
         self.0.embed(text).await
+    }
+    async fn embed_batch(&self, texts: &[&str]) -> Result<Vec<Vec<f32>>, AiError> {
+        self.0.embeddings(json!(texts), texts.len()).await
     }
 }
 
@@ -152,6 +165,7 @@ struct EmbeddingResult {
 
 #[derive(Deserialize)]
 struct Embedding {
+    index: Option<usize>,
     embedding: Vec<f32>,
 }
 
@@ -231,27 +245,45 @@ impl OpenAi {
     }
 
     async fn embed(&self, text: &str) -> Result<Vec<f32>, AiError> {
+        self.embeddings(json!(text), 1)
+            .await?
+            .pop()
+            .ok_or(AiError::Response)
+    }
+
+    async fn embeddings(
+        &self,
+        input: serde_json::Value,
+        count: usize,
+    ) -> Result<Vec<Vec<f32>>, AiError> {
         let response = self
             .post(
                 "/embeddings",
-                json!({
-                    "model": self.embedding_model, "input": text,
-                }),
+                json!({"model": self.embedding_model, "input": input}),
             )
             .await?;
-        let result: EmbeddingResult = response.json().await.map_err(|_| AiError::Response)?;
-        result
-            .data
-            .into_iter()
-            .next()
-            .map(|value| value.embedding)
-            .filter(|vector| {
-                !vector.is_empty()
-                    && vector.len() <= 8192
-                    && vector.iter().all(|value| value.is_finite())
-                    && vector.iter().any(|value| *value != 0.0)
-            })
-            .ok_or(AiError::Response)
+        let mut result: EmbeddingResult = response.json().await.map_err(|_| AiError::Response)?;
+        if result.data.len() != count {
+            return Err(AiError::Response);
+        }
+        result.data.sort_by_key(|value| value.index);
+        let mut vectors = Vec::with_capacity(count);
+        for (index, value) in result.data.into_iter().enumerate() {
+            let vector = value.embedding;
+            if value.index.or((count == 1).then_some(0)) != Some(index)
+                || vector.is_empty()
+                || vector.len() > 8192
+                || !vector.iter().all(|value| value.is_finite())
+                || !vector.iter().any(|value| *value != 0.0)
+                || vectors
+                    .first()
+                    .is_some_and(|first: &Vec<f32>| first.len() != vector.len())
+            {
+                return Err(AiError::Response);
+            }
+            vectors.push(vector);
+        }
+        Ok(vectors)
     }
 }
 

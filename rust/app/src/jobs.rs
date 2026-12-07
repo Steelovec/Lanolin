@@ -38,7 +38,7 @@ pub async fn enqueue(
     sqlx::query(
         "INSERT INTO jobs(full_name, commit_sha, kind, available_at) VALUES (?, ?, ?, ?)
         ON CONFLICT(full_name, commit_sha, kind) DO UPDATE SET
-          state = 'queued', available_at = excluded.available_at, lease_until = NULL
+          state = 'queued', available_at = excluded.available_at, lease_until = NULL, attempts = 0
         WHERE jobs.state = 'failed' OR (jobs.state = 'done' AND jobs.kind IN ('mirror', 'index'))",
     )
     .bind(full_name)

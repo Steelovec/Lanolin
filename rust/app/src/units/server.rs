@@ -1,4 +1,4 @@
-use std::{env, net::SocketAddr, path::PathBuf, sync::Arc};
+use std::{env, net::SocketAddr, path::PathBuf, sync::Arc, time::Duration};
 
 use anyhow::{Context, Result, bail};
 use lanolin::{
@@ -37,6 +37,10 @@ pub async fn library(git: Gitea, config: ProviderConfig) -> Result<Library> {
         ai: ai::configured(config, embedding_model)?,
         max_input_chars,
         max_file_bytes,
+        embedding_parallelism: positive_env("LANOLIN_EMBEDDING_PARALLELISM", 3, 16)?,
+        job_timeout: Duration::from_secs(
+            positive_env("LANOLIN_JOB_TIMEOUT_SECONDS", 720, 840)? as u64
+        ),
     })
 }
 
