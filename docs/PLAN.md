@@ -10,7 +10,7 @@
 - (x) Automatically prepare repositories and filter index inputs.
 - (x) Reuse embeddings for unchanged files.
 - (x) Batch and parallelize embeddings with bounded retries.
-- ( ) Generate metadata with a short, no-thinking prompt.
+- (x) Generate metadata with a short, no-thinking prompt.
 - ( ) Bound chat context and stream answers.
 - ( ) Report job timings and queue status.
 - ( ) Show searchable repository cards.

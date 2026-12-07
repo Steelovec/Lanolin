@@ -103,6 +103,7 @@ async fn remote(State(state): State<Arc<Fixture>>, request: Request) -> Response
                     "data: {\"choices\":[{\"delta\":{\"content\":\"Uses SQLite [README.md:1].\"}}]}\n\ndata: [DONE]\n\n",
                 ).into_response();
             }
+            assert_eq!(request["reasoning_effort"], "none");
             let attempt = state.completions.fetch_add(1, Ordering::SeqCst);
             if attempt == 0 {
                 return StatusCode::SERVICE_UNAVAILABLE.into_response();
