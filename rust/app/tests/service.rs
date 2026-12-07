@@ -187,7 +187,19 @@ async fn repository_actions_cache_metadata_and_stream_commit_scoped_citations() 
     assert!(filtered.contains("No repositories match"));
     let (status, page) = hit(&app, "GET", "/repos/me/project", "").await;
     assert_eq!(status, StatusCode::OK);
-    assert!(page.contains("Ask about this repository"));
+    assert!(page.contains("Ask about this repo"));
+    let (status, files) = hit(&app, "GET", "/repos/me/project/files", "").await;
+    assert_eq!(status, StatusCode::OK);
+    assert!(files.contains("README.md") && files.contains("Uses SQLite"));
+    let (status, file) = hit(
+        &app,
+        "GET",
+        &format!("/repos/me/project/file/{SHA}/README.md"),
+        "",
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert!(file.contains("id=\"L1\"") && file.contains("Uses SQLite"));
     assert_eq!(
         hit(&app, "POST", "/repos/me/project/chat", "question=How")
             .await

@@ -553,7 +553,7 @@ fn index_entries(mut tree: Vec<Entry>, max_bytes: usize) -> Vec<Entry> {
     tree
 }
 
-fn is_readme(path: &str) -> bool {
+pub(crate) fn is_readme(path: &str) -> bool {
     matches!(
         path.to_ascii_lowercase().as_str(),
         "readme" | "readme.md" | "readme.rst" | "readme.txt" | "readme.markdown"
@@ -577,7 +577,7 @@ fn indexable_text(text: &str) -> bool {
         })
 }
 
-fn supported(entry: &Entry, max_bytes: usize) -> bool {
+pub(crate) fn supported(entry: &Entry, max_bytes: usize) -> bool {
     entry.kind == "blob"
         && entry.size.is_none_or(|size| size <= max_bytes)
         && matches!(entry.mode.as_str(), "100644" | "100755")

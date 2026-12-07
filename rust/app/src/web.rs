@@ -18,16 +18,17 @@ use axum::{
 };
 use futures_util::{StreamExt, stream};
 use git_host_rs::port::repository_path;
+use reqwest::Url;
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
 use crate::{
     ai::{AiError, TextStream},
     db::DbError,
-    gitea::{HostError, Repository},
+    gitea::{Entry, HostError, Repository},
     jobs::Kind,
     retrieval,
-    work::{Library, WorkError, now},
+    work::{Library, WorkError, is_readme, now, supported},
 };
 
 pub fn router(state: Arc<Library>) -> Router {
@@ -37,6 +38,8 @@ pub fn router(state: Arc<Library>) -> Router {
         .route("/health", get(|| async { "ok" }))
         .route("/repos/{owner}/{repo}", get(repo))
         .route("/repos/{owner}/{repo}/status", get(status))
+        .route("/repos/{owner}/{repo}/files", get(files))
+        .route("/repos/{owner}/{repo}/file/{sha}/{*path}", get(file))
         .route("/repos/{owner}/{repo}/{action}", post(enqueue))
         .route("/repos/{owner}/{repo}/chat", post(chat))
         .route(
@@ -489,6 +492,25 @@ struct Repo {
     url: String,
     sha: String,
     description: String,
+    tags: Vec<String>,
+}
+
+async fn cached_repo(
+    library: &Library,
+    repo: &Repository,
+    sha: &str,
+) -> Result<CachedRepo, WebError> {
+    Ok(sqlx::query_as(&format!(
+        "{CATALOG} WHERE repositories.full_name = ?2 AND host_id = ?3 AND head_sha = ?4"
+    ))
+    .bind(library.ai.embedding_model())
+    .bind(&repo.full_name)
+    .bind(repo.id)
+    .bind(sha)
+    .fetch_optional(&library.db)
+    .await
+    .map_err(DbError::from)?
+    .unwrap_or_default())
 }
 
 async fn repo(
@@ -498,14 +520,103 @@ async fn repo(
     let name = full_name(owner, repo)?;
     let (repo, sha) = library.current(&name).await?;
     let sha = sha.unwrap_or_default();
-    let metadata = library.metadata(&name, &sha, repo.id).await?;
-    let description =
-        metadata.map_or_else(|| repo.description.clone(), |metadata| metadata.description);
+    let cached = cached_repo(&library, &repo, &sha).await?;
+    let (description, tags) = display_metadata(&library, &repo, &cached);
     render(Repo {
         url: repository_path(&name).map_err(|_| WebError::NotFound)?,
         name: library.redact(&name),
         sha,
-        description: library.redact(&description),
+        description,
+        tags,
+    })
+}
+
+#[derive(Template)]
+#[template(path = "files.html")]
+struct Files {
+    files: Vec<(String, String)>,
+    readme: String,
+}
+
+fn file_url(name: &str, sha: &str, path: &str) -> Option<String> {
+    let base = repository_path(name).ok()?;
+    let mut url = Url::parse(&format!("http://localhost{base}/file/{sha}")).ok()?;
+    url.path_segments_mut().ok()?.extend(path.split('/'));
+    Some(url.path().to_owned())
+}
+
+async fn files(
+    State(library): State<Arc<Library>>,
+    Path((owner, repo)): Path<(String, String)>,
+) -> Result<Html<String>, WebError> {
+    let name = full_name(owner, repo)?;
+    let (_, sha) = library.current(&name).await?;
+    let Some(sha) = sha else {
+        return render(Files {
+            files: Vec::new(),
+            readme: String::new(),
+        });
+    };
+    let mut tree = library.git.tree(&name, &sha).await?;
+    tree.retain(|entry| {
+        supported(entry, library.max_file_bytes) && library.redact(&entry.path) == entry.path
+    });
+    tree.sort_by(|left, right| left.path.cmp(&right.path));
+    let readme = if let Some(entry) = tree.iter().find(|entry| is_readme(&entry.path)) {
+        let bytes = library.git.file(&name, &sha, &entry.path).await?;
+        if bytes.len() <= library.max_file_bytes {
+            library.redact(std::str::from_utf8(&bytes).unwrap_or_default())
+        } else {
+            String::new()
+        }
+    } else {
+        String::new()
+    };
+    render(Files {
+        files: tree
+            .into_iter()
+            .filter_map(|entry| Some((file_url(&name, &sha, &entry.path)?, entry.path)))
+            .collect(),
+        readme,
+    })
+}
+
+#[derive(Template)]
+#[template(path = "file.html")]
+struct File {
+    repo_url: String,
+    path: String,
+    lines: Vec<String>,
+}
+
+async fn file(
+    State(library): State<Arc<Library>>,
+    Path((owner, repo, sha, path)): Path<(String, String, String, String)>,
+) -> Result<Html<String>, WebError> {
+    let name = full_name(owner, repo)?;
+    let repo = library.git.repository(&name).await?;
+    let entry = Entry {
+        path: path.clone(),
+        kind: "blob".into(),
+        mode: "100644".into(),
+        size: None,
+        sha: None,
+    };
+    if repo.full_name != name
+        || !supported(&entry, library.max_file_bytes)
+        || library.redact(&path) != path
+    {
+        return Err(WebError::NotFound);
+    }
+    let bytes = library.git.file(&name, &sha, &path).await?;
+    if bytes.len() > library.max_file_bytes {
+        return Err(WebError::NotFound);
+    }
+    let text = std::str::from_utf8(&bytes).map_err(|_| WebError::NotFound)?;
+    render(File {
+        repo_url: repository_path(&name).map_err(|_| WebError::NotFound)?,
+        path,
+        lines: library.redact(text).lines().map(str::to_owned).collect(),
     })
 }
 

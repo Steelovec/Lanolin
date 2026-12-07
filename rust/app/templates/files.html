@@ -1,0 +1,14 @@
+{% if !readme.is_empty() %}
+<h2>README</h2>
+<pre class="readme">{{ readme }}</pre>
+{% endif %}
+<h2>Files</h2>
+{% if files.is_empty() %}
+<p>No readable files are available.</p>
+{% else %}
+<ul class="file-list">
+{% for (url, name) in files %}
+  <li><a href="{{ url }}">{{ name }}</a></li>
+{% endfor %}
+</ul>
+{% endif %}

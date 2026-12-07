@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{{ path }} · Lanolin{% endblock %}
+{% block body %}
+<p class="back"><a href="{{ repo_url }}">Repository</a></p>
+<h1>{{ path }}</h1>
+<ol class="file-lines">
+{% for line in lines %}
+  <li id="L{{ loop.index }}"><code>{{ line }}</code></li>
+{% endfor %}
+</ol>
+{% endblock %}
