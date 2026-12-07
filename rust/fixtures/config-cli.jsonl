@@ -2,3 +2,4 @@
 {"name":"provider_missing_key","args":["check-provider"],"env":{"LANOLIN_PROVIDER":"api","LANOLIN_BASE_URL":"https://provider.test/v1","LANOLIN_MODEL":"fixture-model","LANOLIN_API_KEY":""}}
 {"name":"host_missing_token","args":["propose"],"env":{"FORGEJO_TOKEN":""}}
 {"name":"host_invalid_url","args":["apply"],"env":{"FORGEJO_URL":"https://forgejo.test:invalid","FORGEJO_TOKEN":"fixture-token"}}
+{"name":"invalid_repo_name","args":["propose","--repo","../repo"],"env":{"FORGEJO_URL":"https://forgejo.test","FORGEJO_TOKEN":"fixture-token","LANOLIN_PROVIDER":"ollama","LANOLIN_BASE_URL":"http://127.0.0.1:11434/v1","LANOLIN_MODEL":"fixture-model","LANOLIN_API_KEY":"","LANOLIN_ALLOW_PRIVATE_TO_REMOTE":"false","LANOLIN_TIMEOUT_SECONDS":"30","LANOLIN_MAX_INPUT_CHARS":"6000"}}

@@ -1,0 +1,25 @@
+{"fn": "repo_path", "args": ["me/project"]}
+{"fn": "repo_path", "args": ["ORG/repo.name-2"]}
+{"fn": "repo_path", "args": ["\u00e9quipe/c\u00f3digo"]}
+{"fn": "repo_path", "args": ["team/\u5de5\u5177"]}
+{"fn": "repo_path", "args": ["team/\u2460"]}
+{"fn": "repo_path", "args": ["team/_tool"]}
+{"fn": "repo_path", "args": [""]}
+{"fn": "repo_path", "args": ["team/sub/dir"]}
+{"fn": "repo_path", "args": ["../repo"]}
+{"fn": "repo_path", "args": ["team/.."]}
+{"fn": "repo_path", "args": ["team/repo space"]}
+{"fn": "repo_path", "args": ["team/repo%2Fname"]}
+{"fn": "repo_path", "args": ["team/repo\ud83d\ude42"]}
+{"fn": "repo_path", "args": ["team/"]}
+{"fn": "repo_path", "args": ["team/a\u0301"]}
+{"fn": "decode_repo_page", "args": ["[{\"id\": 42, \"full_name\": \"me/project\", \"description\": \"Tools\", \"private\": true, \"default_branch\": \"main\", \"empty\": false}]"]}
+{"fn": "decode_repo_page", "args": ["[]"]}
+{"fn": "decode_repo_page", "args": ["null"]}
+{"fn": "decode_repo_page", "args": ["[{\"id\": 42, \"full_name\": \"me/project\", \"description\": \"Tools\", \"private\": true, \"default_branch\": \"main\", \"empty\": false, \"mirror\": true, \"ignored\": \"upstream field\"}]"]}
+{"fn": "decode_repo_page", "args": ["[{\"id\": 42, \"full_name\": \"me/project\", \"description\": \"Tools\", \"private\": true, \"default_branch\": \"main\", \"empty\": false}, {\"id\": 2, \"full_name\": \"other/repo\", \"description\": \"Tools\", \"private\": true, \"default_branch\": \"main\", \"empty\": true}]"]}
+{"fn": "decode_repo_page", "args": ["[{\"id\": \"42\", \"full_name\": \"me/project\", \"description\": \"Tools\", \"private\": true, \"default_branch\": \"main\", \"empty\": false}]"]}
+{"fn": "decode_repo_page", "args": ["[{\"id\": 42, \"full_name\": \"me/project\", \"description\": \"Tools\", \"private\": 1, \"default_branch\": \"main\", \"empty\": false}]"]}
+{"fn": "decode_repo_page", "args": ["[{}]"]}
+{"fn": "decode_repo_page", "args": ["{}"]}
+{"fn": "decode_repo_page", "args": ["invalid"]}

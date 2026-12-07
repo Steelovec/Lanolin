@@ -11,12 +11,17 @@ path = "src/main.rs"
 
 [dependencies]
 clap = "4"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "stream"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
 settings-rs = { path = "../settings-rs", default-features = false }
 sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "sqlite", "macros", "migrate"] }
 thiserror = "2"
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "time"] }
+git-host-rs = { path = "../git-host-rs", default-features = false }
 
 [workspace]
 
 [dev-dependencies]
+axum = "0.8"
 tempfile = "3"

@@ -10,6 +10,17 @@
     "provider-invalid-kind",
     "provider-missing-key",
     "host-missing-token",
-    "host-invalid-url"
+    "host-invalid-url",
+    "invalid-repo-name",
+    "trap-001-propose",
+    "trap-002-propose",
+    "trap-003-propose",
+    "trap-004-propose",
+    "trap-005-propose",
+    "trap-006-propose",
+    "trap-007-propose",
+    "trap-008-propose",
+    "trap-009-propose",
+    "trap-010-propose"
   ]
 }

@@ -14,10 +14,18 @@
       "path": "../settings-rs",
       "commands": [
         "check-provider",
-        "propose",
         "apply"
       ],
       "switch": "RUST_ANYTHING_UNIT_SETTINGS"
+    },
+    {
+      "name": "git-host",
+      "crate": "git-host-rs",
+      "path": "../git-host-rs",
+      "commands": [
+        "propose"
+      ],
+      "switch": "RUST_ANYTHING_UNIT_GIT_HOST"
     }
   ]
 }

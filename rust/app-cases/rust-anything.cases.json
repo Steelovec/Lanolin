@@ -12,12 +12,56 @@
       "digest": "c8ebad54a505df01b7d706443e93462c3c7ac83d22c30a9b8509fcf0b70b462c",
       "wild": []
     },
+    "invalid-repo-name": {
+      "digest": "51a5aaca0277fb12b58805b20aff6ddd0909c52c66f18b433b8c67decab8f8eb",
+      "wild": []
+    },
     "provider-invalid-kind": {
       "digest": "6ca0e7c7c655b3a99943f45e2cd4edeccb32ceb5c172926720248b0f784d1c83",
       "wild": []
     },
     "provider-missing-key": {
       "digest": "1282a6bab8c867d9fd38378205a995947c53277c2ecb9db92b737ba76c61dba4",
+      "wild": []
+    },
+    "trap-001-propose": {
+      "digest": "c6fea408c176698ddd15e188c2dd59d613ad12f7cf60dbbd64d7775bbcc541f9",
+      "wild": []
+    },
+    "trap-002-propose": {
+      "digest": "0e6d59817a923b079ea1ee0195d9442a3cb63e2c7fb1f50b1c444c118df8a18b",
+      "wild": []
+    },
+    "trap-003-propose": {
+      "digest": "46bee9b7aded7e166799f99db30a64aea3575694da28d042916d454312cd2338",
+      "wild": []
+    },
+    "trap-004-propose": {
+      "digest": "b66c6890e66b3e8b8e6851d5a1ce706f37c0f01fb2fdade5d403afad351d630b",
+      "wild": []
+    },
+    "trap-005-propose": {
+      "digest": "ab34ed5bd25dffa255808464b6ecb15f2fb9139b6d9a1576dd5e2b740f4426df",
+      "wild": []
+    },
+    "trap-006-propose": {
+      "digest": "55b4d1cf50ac2f8852bb35eeb920247d28014b602f156f26126698ed4042550b",
+      "wild": []
+    },
+    "trap-007-propose": {
+      "digest": "ecf124063b7561a3168733f8748c3b023ea69e089294f346d3c7f55785eabc67",
+      "wild": []
+    },
+    "trap-008-propose": {
+      "digest": "f045dfb8c4d091893fcd7338dac4b46baa75995b14a4a6f3dec7082df4ad4306",
+      "wild": []
+    },
+    "trap-009-propose": {
+      "digest": "6f86d3c54bbc780ca5dca2636dd1b7fc85ffad18411edd7c2477266c4cb5515e",
+      "wild": []
+    },
+    "trap-010-propose": {
+      "digest": "bf2dbce5e9eb02bd346e02d4792581f5908a7ccaddf500c8ac5815e08c5badd9",
       "wild": []
     }
   }

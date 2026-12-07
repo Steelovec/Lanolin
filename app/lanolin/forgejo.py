@@ -91,13 +91,22 @@ API_ERRORS = {
 }
 
 
-def _repo_path(name: str) -> str:
+def repo_path(name: str) -> str:
     parts = name.split("/")
     if len(parts) != 2 or any(
         part in {".", ".."} or not re.fullmatch(r"[\w.-]+", part) for part in parts
     ):
         raise ValueError("Expected a Forgejo repository in owner/name form.")
     return "/repos/" + "/".join(quote(part, safe="") for part in parts)
+
+
+def decode_repo_page(payload: str) -> list[dict]:
+    """Characterize the list response without an HTTP request."""
+    try:
+        repositories = REPOSITORIES.validate_json(payload, strict=True)
+    except ValidationError:
+        raise ForgejoError("Forgejo returned an unexpected response.") from None
+    return [repo.model_dump() for repo in repositories or []]
 
 
 class Forgejo:
@@ -138,10 +147,10 @@ class Forgejo:
             yield from repos
 
     def repository(self, name: str) -> Repository:
-        return self._json(_repo_path(name), TypeAdapter(Repository))
+        return self._json(repo_path(name), TypeAdapter(Repository))
 
     def topics(self, name: str) -> list[str]:
-        path = _repo_path(name) + "/topics"
+        path = repo_path(name) + "/topics"
         topics = []
         for page in count(1):
             batch = self._json(path, TypeAdapter(Topics), params={"page": page, "limit": 50}).topics
@@ -152,7 +161,7 @@ class Forgejo:
     def context(self, repo: Repository, max_chars: int) -> ProjectContext:
         if repo.empty:
             return ProjectContext("", "", "")
-        path = _repo_path(repo.full_name)
+        path = repo_path(repo.full_name)
         branch = self._json(f"{path}/branches/{quote(repo.default_branch, safe='/')}", TypeAdapter(Branch))
         sha = branch.commit.id
         if not re.fullmatch(r"[a-fA-F0-9]{40}|[a-fA-F0-9]{64}", sha):
@@ -195,9 +204,9 @@ class Forgejo:
         return ProjectContext(readme, "\n".join(entry for _, _, entry in sorted(entries)), languages)
 
     def write_description(self, name: str, description: str) -> None:
-        with self._request("PATCH", _repo_path(name), payload={"description": description}):
+        with self._request("PATCH", repo_path(name), payload={"description": description}):
             pass
 
     def write_topics(self, name: str, topics: list[str]) -> None:
-        with self._request("PUT", _repo_path(name) + "/topics", payload={"topics": topics}):
+        with self._request("PUT", repo_path(name) + "/topics", payload={"topics": topics}):
             pass

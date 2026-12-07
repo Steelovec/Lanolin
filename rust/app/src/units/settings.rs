@@ -12,9 +12,6 @@ pub fn run(command: &str, matches: &ArgMatches) -> ExitCode {
         let lookup = |key: &str| env::var(key).ok();
         let config = match command {
             "check-provider" => ProviderConfig::from_lookup(lookup).map(|_| ()),
-            "propose" => HostConfig::from_lookup(lookup)
-                .and_then(|_| ProviderConfig::from_lookup(lookup))
-                .map(|_| ()),
             "apply" => HostConfig::from_lookup(lookup).map(|_| ()),
             _ => Ok(()),
         };

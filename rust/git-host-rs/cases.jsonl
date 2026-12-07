@@ -1,0 +1,596 @@
+{"fn": "repo_path", "args": ["hello world:"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["  padded  "], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["a"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["{name} has {count} items"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["a.b.c"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["abckey_name-1"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["aemoji 👍🏽 mix"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": [".leading"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["hello"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["ab"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["./x/**/*.json"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["a:b:c"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["😀"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["日本語のテキスト"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["İstanbul"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["Hello World"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["ünïcödé"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["a.b.cİstanbul"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["HELLO"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["a..b"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["straße"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["é"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["  padded  straße"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["tab\tseparated"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["key_name-1"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["src/a/b.ts"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["abcstraße"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["line1\nline2😀"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["a😀b😀c"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["{name} has {count} itemsa..b"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["abc"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["😀abc"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["ns:key.path"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["emoji 👍🏽 mixΣΊΣΥΦΟΣ"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["﻿bom"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["emoji 👍🏽 mix"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["a..bΣΊΣΥΦΟΣ"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["HELLOa..b"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["ΣΊΣΥΦΟΣ"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["hello world{name} has {count} items"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": [""], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["ΣΊΣΥΦΟΣhello"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["hello world"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": [":a..b"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["a:b:chello world"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["﻿bomemoji 👍🏽 mix"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["line1\nline2"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["line1\nline2a"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["ab{name} has {count} items"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["﻿bomé"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["trailing.abc"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["😀😀"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["a😀b😀ca.b.c"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["a..ba..b"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": [":"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["src/a/b.ts﻿bom"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["ababc"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["hello worldkey_name-1"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["abns:key.path"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["Hello World./x/**/*.json"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["astraße"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["tab\tseparatedünïcödé"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["trailing.ünïcödé"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["trailing.{name} has {count} items"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["trailing."], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["éhello"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["trailing.😀"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["ΣΊΣΥΦΟΣtrailing."], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["abc:"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["日本語のテキスト  padded  "], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["日本語のテキストemoji 👍🏽 mix"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["ns:key.pathemoji 👍🏽 mix"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["a:b:cstraße"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["straßeHello World"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["a.b.c  padded  "], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["a{name} has {count} items"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["tab\tseparatedΣΊΣΥΦΟΣ"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["İstanbulhello world"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": [":﻿bom"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["İstanbulsrc/a/b.ts"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["ns:key.pathé"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": [".leadinga"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["ns:key.pathns:key.path"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["straßehello"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["src/a/b.tsİstanbul"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["a:b:ctrailing."], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["a..bhello world"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["a.b.ca..b"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["abc😀"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["İstanbul{name} has {count} items"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["a..b./x/**/*.json"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["helloline1\nline2"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["日本語のテキストa"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": [".leadingstraße"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["trailing.hello"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["﻿bomabc"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["./x/**/*.jsonHello World"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["src/a/b.ts😀"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["emoji 👍🏽 mixtrailing."], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["ünïcödé😀"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["key_name-1a..b"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["ns:key.patha"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["HELLOstraße"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["ns:key.pathsrc/a/b.ts"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["a.b.cab"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["ab.leading"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["a.b.cünïcödé"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["😀tab\tseparated"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["日本語のテキストstraße"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["straßea😀b😀c"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["ünïcödé{name} has {count} items"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["hello worldsrc/a/b.ts"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["hello worldline1\nline2"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["akey_name-1"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": [":Hello World"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["﻿bomline1\nline2"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["ab日本語のテキスト"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["./x/**/*.json  padded  "], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": [".leading  padded  "], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["hello worlda😀b😀c"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["key_name-1日本語のテキスト"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["a..b  padded  "], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["{name} has {count} items{name} has {count} items"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["aline1\nline2"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": [".leadinghello world"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["a😀b😀ca:b:c"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["Hello WorldΣΊΣΥΦΟΣ"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["abé"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["Hello Worldstraße"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["key_name-1trailing."], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["Hello Worldemoji 👍🏽 mix"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["./x/**/*.json日本語のテキスト"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["a..ba"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["a..bİstanbul"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["a😀b😀c.leading"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["﻿boma..b"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["ünïcödéa:b:c"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["日本語のテキストline1\nline2"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["abc  padded  "], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["a:b:c﻿bom"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["ΣΊΣΥΦΟΣabc"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["ünïcödéstraße"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["a..bünïcödé"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["éemoji 👍🏽 mix"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["./x/**/*.jsonns:key.path"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["./x/**/*.jsona..b"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["﻿bomtab\tseparated"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["İstanbul.leading"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["tab\tseparatedsrc/a/b.ts"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["line1\nline2ünïcödé"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["İstanbula"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["tab\tseparated.leading"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["src/a/b.tsstraße"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["😀:"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["ünïcödétab\tseparated"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["line1\nline2a.b.c"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["a😀b😀c日本語のテキスト"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["a.b.chello"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["  padded  src/a/b.ts"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["😀﻿bom"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["./x/**/*.jsonstraße"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["trailing.a.b.c"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["ünïcödéa"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["a:b:ctab\tseparated"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["a😀b😀ctab\tseparated"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": [":😀"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["a..b:"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["helloΣΊΣΥΦΟΣ"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["hellotrailing."], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["src/a/b.tsa"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["Hello Worldhello"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["Hello WorldHello World"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["key_name-1HELLO"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["﻿bomHello World"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["line1\nline2trailing."], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["HELLOünïcödé"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["hello worldab"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["😀HELLO"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["é日本語のテキスト"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["line1\nline2İstanbul"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["key_name-1﻿bom"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["src/a/b.tsns:key.path"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["日本語のテキストhello world"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["a.b.cΣΊΣΥΦΟΣ"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["HELLOtab\tseparated"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["tab\tseparatedline1\nline2"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["abtab\tseparated"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["{name} has {count} items:"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["helloHello World"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["ahello"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["HELLO日本語のテキスト"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["hello worldhello"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["Hello Worldline1\nline2"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["{name} has {count} itemsHELLO"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": [".leadingİstanbul"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["﻿bom.leading"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["src/a/b.ts.leading"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": [":tab\tseparated"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["key_name-1a😀b😀c"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["trailing.é"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["héllo wörld"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["👍🏽 thumbs"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["日本語"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["ılık ırmak"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["👨‍👩‍👧 family"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["a b"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["a😀b"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["a²b x½ y①"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["aⅠb Ⅻ"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["a𐐀b 𝐀bc"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["कि ٣٤"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["Iı İi"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["K K k"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["ſ s S"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["x‍y 👨‍👩‍👧"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["a b c　d"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["١٢٣ ٤٥"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["𝟘𝟙 ²³"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["snake_case foo-bar o'neil"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["ǅungla Ǆ"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["one\r\ntwo threefour"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["café café"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["ΣΑΣ σας ς"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "decode_repo_page", "args": ["😀"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["  padded  "], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["é"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["tab\tseparated{name} has {count} items"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["ab"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["a..bHello World"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": [":"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": [".leading"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["hello"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["line1\nline2"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["key_name-1"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["./x/**/*.json"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["./x/**/*.jsontab\tseparated"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["line1\nline2./x/**/*.json"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["emoji 👍🏽 mixsrc/a/b.ts"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["hello worlda"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": [""], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["abc"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["HELLO"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["İstanbul"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["a.b.c"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": [":{name} has {count} items"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["trailing."], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["a😀b😀ckey_name-1"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["ns:key.path"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["{name} has {count} items"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["😀Hello World"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["straße"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["tab\tseparatedHello World"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["tab\tseparated"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["a:b:c./x/**/*.json"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["Hello World"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["hello world"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["HELLOa.b.c"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["a:b:c"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["hello:"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["﻿bom"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["Hello World{name} has {count} items"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["src/a/b.ts"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["aba:b:c"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["straßeemoji 👍🏽 mix"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["abab"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": [":日本語のテキスト"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["Hello Worlda"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["﻿bom.leading"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["./x/**/*.json./x/**/*.json"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["日本語のテキストkey_name-1"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["a..b"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["{name} has {count} itemsab"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["日本語のテキスト"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["a😀b😀c"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["key_name-1src/a/b.ts"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["abhello"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["{name} has {count} itemsünïcödé"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["ünïcödé"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["aHELLO"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["  padded  src/a/b.ts"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["é:"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["tab\tseparateda..b"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["emoji 👍🏽 mix"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["line1\nline2{name} has {count} items"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["straßeİstanbul"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["ΣΊΣΥΦΟΣns:key.path"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["a.b.ca.b.c"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["trailing.hello world"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["İstanbulab"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["emoji 👍🏽 mix日本語のテキスト"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["a:b:chello"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["ns:key.path.leading"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["a"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["ns:key.pathstraße"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["ΣΊΣΥΦΟΣ"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["日本語のテキスト😀"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["😀é"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["line1\nline2a"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["hello world😀"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["./x/**/*.jsona😀b😀c"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["tab\tseparatedns:key.path"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["a.b.cHELLO"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["ans:key.path"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["emoji 👍🏽 mixİstanbul"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["trailing.HELLO"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["a:b:ca.b.c"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["İstanbulΣΊΣΥΦΟΣ"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["aünïcödé"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["a.b.cHello World"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": [".leadinga..b"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["İstanbulstraße"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["line1\nline2trailing."], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["﻿bomkey_name-1"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["trailing.:"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["ünïcödéemoji 👍🏽 mix"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": [":é"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["éa:b:c"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["İstanbula😀b😀c"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["line1\nline2hello"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["trailing.emoji 👍🏽 mix"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["a😀b😀ctab\tseparated"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["aa"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["emoji 👍🏽 mixa😀b😀c"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["  padded  İstanbul"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["straßeé"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": [".leading😀"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["Hello WorldHello World"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["abctab\tseparated"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["İstanbulhello world"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["trailing.a"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["ΣΊΣΥΦΟΣtab\tseparated"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["./x/**/*.jsona.b.c"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["straßeab"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["éhello world"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["abctrailing."], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": [":İstanbul"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["emoji 👍🏽 mixemoji 👍🏽 mix"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["éabc"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["straßeHello World"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["Hello Worldtab\tseparated"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["Hello Worlda😀b😀c"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["straßeünïcödé"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["﻿bom😀"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["  padded  ΣΊΣΥΦΟΣ"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["trailing.Hello World"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["﻿bomhello"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["﻿bomabc"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["abc.leading"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["straßea"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["emoji 👍🏽 mixtrailing."], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["ns:key.patha..b"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["./x/**/*.jsona"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["﻿bomΣΊΣΥΦΟΣ"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["a.b.cİstanbul"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["src/a/b.tsline1\nline2"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["ünïcödé.leading"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["ns:key.patha"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["./x/**/*.jsonemoji 👍🏽 mix"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["日本語のテキスト{name} has {count} items"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["emoji 👍🏽 mix:"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["a.b.csrc/a/b.ts"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["atab\tseparated"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["hellosrc/a/b.ts"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["Hello Worlda..b"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["﻿bom  padded  "], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["a:b:c:"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["😀abc"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["a:b:ca😀b😀c"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["a.b.ca😀b😀c"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["hello world﻿bom"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["key_name-1.leading"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["abcHELLO"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["İstanbula..b"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["a:b:c﻿bom"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["a.b.cline1\nline2"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["﻿bomünïcödé"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["a😀b😀ca..b"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["./x/**/*.json  padded  "], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["﻿bomsrc/a/b.ts"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["straße😀"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["a:b:cé"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["İstanbulé"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["a..bé"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["line1\nline2HELLO"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["trailing.tab\tseparated"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["ünïcödé  padded  "], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["ünïcödé﻿bom"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["key_name-1trailing."], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["  padded  trailing."], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["İstanbulemoji 👍🏽 mix"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["日本語のテキストemoji 👍🏽 mix"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["a.b.c😀"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["emoji 👍🏽 mixstraße"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["tab\tseparatedline1\nline2"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["a😀b😀c./x/**/*.json"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["straßea..b"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": [".leading./x/**/*.json"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["ünïcödéΣΊΣΥΦΟΣ"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["😀ab"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["﻿bomtrailing."], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["İstanbulabc"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["﻿boma:b:c"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["trailing.é"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["{name} has {count} itemsa😀b😀c"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["./x/**/*.json日本語のテキスト"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["a:b:cabc"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["😀ünïcödé"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["Hello World.leading"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["HELLOa..b"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["a😀b😀csrc/a/b.ts"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["日本語のテキスト﻿bom"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["tab\tseparatedé"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["ünïcödéns:key.path"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["İstanbul.leading"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["HELLO{name} has {count} items"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": [".leading{name} has {count} items"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["hello﻿bom"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["a😀b😀c日本語のテキスト"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["İstanbulns:key.path"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["日本語のテキストa..b"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["src/a/b.ts./x/**/*.json"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["ns:key.pathHello World"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["trailing.ab"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["héllo wörld"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["👍🏽 thumbs"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["日本語"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["ılık ırmak"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["👨‍👩‍👧 family"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["a b"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["a😀b"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["a²b x½ y①"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["aⅠb Ⅻ"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["a𐐀b 𝐀bc"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["कि ٣٤"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["Iı İi"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["K K k"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["ſ s S"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["x‍y 👨‍👩‍👧"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["a b c　d"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["١٢٣ ٤٥"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["𝟘𝟙 ²³"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["snake_case foo-bar o'neil"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["ǅungla Ǆ"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["one\r\ntwo threefour"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["café café"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["ΣΑΣ σας ς"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "repo_path", "args": ["me/project"], "ok": "/repos/me/project", "post": true}
+{"fn": "repo_path", "args": ["ORG/repo.name-2"], "ok": "/repos/ORG/repo.name-2", "post": true}
+{"fn": "repo_path", "args": ["équipe/código"], "ok": "/repos/%C3%A9quipe/c%C3%B3digo", "post": true}
+{"fn": "repo_path", "args": ["team/工具"], "ok": "/repos/team/%E5%B7%A5%E5%85%B7", "post": true}
+{"fn": "repo_path", "args": ["team/①"], "ok": "/repos/team/%E2%91%A0", "post": true}
+{"fn": "repo_path", "args": ["team/_tool"], "ok": "/repos/team/_tool", "post": true}
+{"fn": "repo_path", "args": [""], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["team/sub/dir"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["../repo"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["team/.."], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["team/repo space"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["team/repo%2Fname"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["team/repo🙂"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["team/"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "repo_path", "args": ["team/á"], "error": "ValueError: Expected a Forgejo repository in owner/name form.", "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\": 42, \"full_name\": \"me/project\", \"description\": \"Tools\", \"private\": true, \"default_branch\": \"main\", \"empty\": false}]"], "ok": [{"id": 42, "full_name": "me/project", "description": "Tools", "private": true, "default_branch": "main", "empty": false}], "post": true}
+{"fn": "decode_repo_page", "args": ["[]"], "ok": [], "post": true}
+{"fn": "decode_repo_page", "args": ["null"], "ok": [], "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\": 42, \"full_name\": \"me/project\", \"description\": \"Tools\", \"private\": true, \"default_branch\": \"main\", \"empty\": false, \"mirror\": true, \"ignored\": \"upstream field\"}]"], "ok": [{"id": 42, "full_name": "me/project", "description": "Tools", "private": true, "default_branch": "main", "empty": false}], "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\": 42, \"full_name\": \"me/project\", \"description\": \"Tools\", \"private\": true, \"default_branch\": \"main\", \"empty\": false}, {\"id\": 2, \"full_name\": \"other/repo\", \"description\": \"Tools\", \"private\": true, \"default_branch\": \"main\", \"empty\": true}]"], "ok": [{"id": 42, "full_name": "me/project", "description": "Tools", "private": true, "default_branch": "main", "empty": false}, {"id": 2, "full_name": "other/repo", "description": "Tools", "private": true, "default_branch": "main", "empty": true}], "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\": \"42\", \"full_name\": \"me/project\", \"description\": \"Tools\", \"private\": true, \"default_branch\": \"main\", \"empty\": false}]"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\": 42, \"full_name\": \"me/project\", \"description\": \"Tools\", \"private\": 1, \"default_branch\": \"main\", \"empty\": false}]"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["[{}]"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["{}"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["invalid"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":-7,\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":false}]"], "ok": [{"id": -7, "full_name": "me/project", "description": "Tools", "private": true, "default_branch": "main", "empty": false}], "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":-7,\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":false,\"mirror\":true,\"ignored\":\"upstream field\"}]"], "ok": [{"id": -7, "full_name": "me/project", "description": "Tools", "private": true, "default_branch": "main", "empty": false}], "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":-7,\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":false},{\"id\":2,\"full_name\":\"other/repo\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":true}]"], "ok": [{"id": -7, "full_name": "me/project", "description": "Tools", "private": true, "default_branch": "main", "empty": false}, {"id": 2, "full_name": "other/repo", "description": "Tools", "private": true, "default_branch": "main", "empty": true}], "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":\"héllo wörld\",\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":false}]"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":-7,\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":1,\"default_branch\":\"main\",\"empty\":false}]"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"héllo wörld\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":false}]"], "ok": [{"id": 42, "full_name": "héllo wörld", "description": "Tools", "private": true, "default_branch": "main", "empty": false}], "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"héllo wörld\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":false,\"mirror\":true,\"ignored\":\"upstream field\"}]"], "ok": [{"id": 42, "full_name": "héllo wörld", "description": "Tools", "private": true, "default_branch": "main", "empty": false}], "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"héllo wörld\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":false},{\"id\":2,\"full_name\":\"other/repo\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":true}]"], "ok": [{"id": 42, "full_name": "héllo wörld", "description": "Tools", "private": true, "default_branch": "main", "empty": false}, {"id": 2, "full_name": "other/repo", "description": "Tools", "private": true, "default_branch": "main", "empty": true}], "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":\"42\",\"full_name\":\"héllo wörld\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":false}]"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"héllo wörld\",\"description\":\"Tools\",\"private\":1,\"default_branch\":\"main\",\"empty\":false}]"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"me/project\",\"description\":\"héllo wörld\",\"private\":true,\"default_branch\":\"main\",\"empty\":false}]"], "ok": [{"id": 42, "full_name": "me/project", "description": "héllo wörld", "private": true, "default_branch": "main", "empty": false}], "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"me/project\",\"description\":\"héllo wörld\",\"private\":true,\"default_branch\":\"main\",\"empty\":false,\"mirror\":true,\"ignored\":\"upstream field\"}]"], "ok": [{"id": 42, "full_name": "me/project", "description": "héllo wörld", "private": true, "default_branch": "main", "empty": false}], "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"me/project\",\"description\":\"héllo wörld\",\"private\":true,\"default_branch\":\"main\",\"empty\":false},{\"id\":2,\"full_name\":\"other/repo\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":true}]"], "ok": [{"id": 42, "full_name": "me/project", "description": "héllo wörld", "private": true, "default_branch": "main", "empty": false}, {"id": 2, "full_name": "other/repo", "description": "Tools", "private": true, "default_branch": "main", "empty": true}], "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":\"42\",\"full_name\":\"me/project\",\"description\":\"héllo wörld\",\"private\":true,\"default_branch\":\"main\",\"empty\":false}]"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"me/project\",\"description\":\"héllo wörld\",\"private\":1,\"default_branch\":\"main\",\"empty\":false}]"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":false,\"default_branch\":\"main\",\"empty\":false}]"], "ok": [{"id": 42, "full_name": "me/project", "description": "Tools", "private": false, "default_branch": "main", "empty": false}], "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":false,\"default_branch\":\"main\",\"empty\":false,\"mirror\":true,\"ignored\":\"upstream field\"}]"], "ok": [{"id": 42, "full_name": "me/project", "description": "Tools", "private": false, "default_branch": "main", "empty": false}], "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":false,\"default_branch\":\"main\",\"empty\":false},{\"id\":2,\"full_name\":\"other/repo\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":true}]"], "ok": [{"id": 42, "full_name": "me/project", "description": "Tools", "private": false, "default_branch": "main", "empty": false}, {"id": 2, "full_name": "other/repo", "description": "Tools", "private": true, "default_branch": "main", "empty": true}], "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":\"42\",\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":false,\"default_branch\":\"main\",\"empty\":false}]"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":-7,\"default_branch\":\"main\",\"empty\":false}]"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"héllo wörld\",\"empty\":false}]"], "ok": [{"id": 42, "full_name": "me/project", "description": "Tools", "private": true, "default_branch": "héllo wörld", "empty": false}], "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"héllo wörld\",\"empty\":false,\"mirror\":true,\"ignored\":\"upstream field\"}]"], "ok": [{"id": 42, "full_name": "me/project", "description": "Tools", "private": true, "default_branch": "héllo wörld", "empty": false}], "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"héllo wörld\",\"empty\":false},{\"id\":2,\"full_name\":\"other/repo\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":true}]"], "ok": [{"id": 42, "full_name": "me/project", "description": "Tools", "private": true, "default_branch": "héllo wörld", "empty": false}, {"id": 2, "full_name": "other/repo", "description": "Tools", "private": true, "default_branch": "main", "empty": true}], "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":\"42\",\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"héllo wörld\",\"empty\":false}]"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":1,\"default_branch\":\"héllo wörld\",\"empty\":false}]"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":true}]"], "ok": [{"id": 42, "full_name": "me/project", "description": "Tools", "private": true, "default_branch": "main", "empty": true}], "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":true,\"mirror\":true,\"ignored\":\"upstream field\"}]"], "ok": [{"id": 42, "full_name": "me/project", "description": "Tools", "private": true, "default_branch": "main", "empty": true}], "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":true},{\"id\":2,\"full_name\":\"other/repo\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":true}]"], "ok": [{"id": 42, "full_name": "me/project", "description": "Tools", "private": true, "default_branch": "main", "empty": true}, {"id": 2, "full_name": "other/repo", "description": "Tools", "private": true, "default_branch": "main", "empty": true}], "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":\"42\",\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":true}]"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":1,\"default_branch\":\"main\",\"empty\":true}]"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":-1,\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":false}]"], "ok": [{"id": -1, "full_name": "me/project", "description": "Tools", "private": true, "default_branch": "main", "empty": false}], "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":false,\"mirror\":false,\"ignored\":\"upstream field\"}]"], "ok": [{"id": 42, "full_name": "me/project", "description": "Tools", "private": true, "default_branch": "main", "empty": false}], "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":false},{\"id\":-7,\"full_name\":\"other/repo\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":true}]"], "ok": [{"id": 42, "full_name": "me/project", "description": "Tools", "private": true, "default_branch": "main", "empty": false}, {"id": -7, "full_name": "other/repo", "description": "Tools", "private": true, "default_branch": "main", "empty": true}], "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":\"👍🏽 thumbs\",\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":false}]"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":-1,\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":1,\"default_branch\":\"main\",\"empty\":false}]"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"👍🏽 thumbs\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":false}]"], "ok": [{"id": 42, "full_name": "👍🏽 thumbs", "description": "Tools", "private": true, "default_branch": "main", "empty": false}], "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":false,\"mirror\":true,\"ignored\":\"héllo wörld\"}]"], "ok": [{"id": 42, "full_name": "me/project", "description": "Tools", "private": true, "default_branch": "main", "empty": false}], "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":false},{\"id\":2,\"full_name\":\"héllo wörld\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":true}]"], "ok": [{"id": 42, "full_name": "me/project", "description": "Tools", "private": true, "default_branch": "main", "empty": false}, {"id": 2, "full_name": "héllo wörld", "description": "Tools", "private": true, "default_branch": "main", "empty": true}], "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":\"42\",\"full_name\":\"👍🏽 thumbs\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":false}]"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"👍🏽 thumbs\",\"description\":\"Tools\",\"private\":1,\"default_branch\":\"main\",\"empty\":false}]"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"me/project\",\"description\":\"👍🏽 thumbs\",\"private\":true,\"default_branch\":\"main\",\"empty\":false}]"], "ok": [{"id": 42, "full_name": "me/project", "description": "👍🏽 thumbs", "private": true, "default_branch": "main", "empty": false}], "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":-1,\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":false,\"mirror\":true,\"ignored\":\"upstream field\"}]"], "ok": [{"id": -1, "full_name": "me/project", "description": "Tools", "private": true, "default_branch": "main", "empty": false}], "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":false},{\"id\":2,\"full_name\":\"other/repo\",\"description\":\"héllo wörld\",\"private\":true,\"default_branch\":\"main\",\"empty\":true}]"], "ok": [{"id": 42, "full_name": "me/project", "description": "Tools", "private": true, "default_branch": "main", "empty": false}, {"id": 2, "full_name": "other/repo", "description": "héllo wörld", "private": true, "default_branch": "main", "empty": true}], "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":\"42\",\"full_name\":\"me/project\",\"description\":\"👍🏽 thumbs\",\"private\":true,\"default_branch\":\"main\",\"empty\":false}]"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"me/project\",\"description\":\"👍🏽 thumbs\",\"private\":1,\"default_branch\":\"main\",\"empty\":false}]"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":null,\"default_branch\":\"main\",\"empty\":false}]"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"👍🏽 thumbs\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":false,\"mirror\":true,\"ignored\":\"upstream field\"}]"], "ok": [{"id": 42, "full_name": "👍🏽 thumbs", "description": "Tools", "private": true, "default_branch": "main", "empty": false}], "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":false},{\"id\":2,\"full_name\":\"other/repo\",\"description\":\"Tools\",\"private\":false,\"default_branch\":\"main\",\"empty\":true}]"], "ok": [{"id": 42, "full_name": "me/project", "description": "Tools", "private": true, "default_branch": "main", "empty": false}, {"id": 2, "full_name": "other/repo", "description": "Tools", "private": false, "default_branch": "main", "empty": true}], "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":\"42\",\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":null,\"default_branch\":\"main\",\"empty\":false}]"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":-1,\"default_branch\":\"main\",\"empty\":false}]"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"👍🏽 thumbs\",\"empty\":false}]"], "ok": [{"id": 42, "full_name": "me/project", "description": "Tools", "private": true, "default_branch": "👍🏽 thumbs", "empty": false}], "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"me/project\",\"description\":\"👍🏽 thumbs\",\"private\":true,\"default_branch\":\"main\",\"empty\":false,\"mirror\":true,\"ignored\":\"upstream field\"}]"], "ok": [{"id": 42, "full_name": "me/project", "description": "👍🏽 thumbs", "private": true, "default_branch": "main", "empty": false}], "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":false},{\"id\":2,\"full_name\":\"other/repo\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"héllo wörld\",\"empty\":true}]"], "ok": [{"id": 42, "full_name": "me/project", "description": "Tools", "private": true, "default_branch": "main", "empty": false}, {"id": 2, "full_name": "other/repo", "description": "Tools", "private": true, "default_branch": "héllo wörld", "empty": true}], "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":\"42\",\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"👍🏽 thumbs\",\"empty\":false}]"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":1,\"default_branch\":\"👍🏽 thumbs\",\"empty\":false}]"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":null}]"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":null,\"default_branch\":\"main\",\"empty\":false,\"mirror\":true,\"ignored\":\"upstream field\"}]"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":false},{\"id\":2,\"full_name\":\"other/repo\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":false}]"], "ok": [{"id": 42, "full_name": "me/project", "description": "Tools", "private": true, "default_branch": "main", "empty": false}, {"id": 2, "full_name": "other/repo", "description": "Tools", "private": true, "default_branch": "main", "empty": false}], "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":\"42\",\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":null}]"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":1,\"default_branch\":\"main\",\"empty\":null}]"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":0,\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":false}]"], "ok": [{"id": 0, "full_name": "me/project", "description": "Tools", "private": true, "default_branch": "main", "empty": false}], "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"👍🏽 thumbs\",\"empty\":false,\"mirror\":true,\"ignored\":\"upstream field\"}]"], "ok": [{"id": 42, "full_name": "me/project", "description": "Tools", "private": true, "default_branch": "👍🏽 thumbs", "empty": false}], "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":-1,\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":false},{\"id\":2,\"full_name\":\"other/repo\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":true}]"], "ok": [{"id": -1, "full_name": "me/project", "description": "Tools", "private": true, "default_branch": "main", "empty": false}, {"id": 2, "full_name": "other/repo", "description": "Tools", "private": true, "default_branch": "main", "empty": true}], "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":\"日本語\",\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":false}]"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":0,\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":1,\"default_branch\":\"main\",\"empty\":false}]"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"日本語\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":false}]"], "ok": [{"id": 42, "full_name": "日本語", "description": "Tools", "private": true, "default_branch": "main", "empty": false}], "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":null,\"mirror\":true,\"ignored\":\"upstream field\"}]"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"👍🏽 thumbs\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":false},{\"id\":2,\"full_name\":\"other/repo\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":true}]"], "ok": [{"id": 42, "full_name": "👍🏽 thumbs", "description": "Tools", "private": true, "default_branch": "main", "empty": false}, {"id": 2, "full_name": "other/repo", "description": "Tools", "private": true, "default_branch": "main", "empty": true}], "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":\"42\",\"full_name\":\"日本語\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":false}]"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"日本語\",\"description\":\"Tools\",\"private\":1,\"default_branch\":\"main\",\"empty\":false}]"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"me/project\",\"description\":\"日本語\",\"private\":true,\"default_branch\":\"main\",\"empty\":false}]"], "ok": [{"id": 42, "full_name": "me/project", "description": "日本語", "private": true, "default_branch": "main", "empty": false}], "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":false,\"mirror\":null,\"ignored\":\"upstream field\"}]"], "ok": [{"id": 42, "full_name": "me/project", "description": "Tools", "private": true, "default_branch": "main", "empty": false}], "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"me/project\",\"description\":\"👍🏽 thumbs\",\"private\":true,\"default_branch\":\"main\",\"empty\":false},{\"id\":2,\"full_name\":\"other/repo\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":true}]"], "ok": [{"id": 42, "full_name": "me/project", "description": "👍🏽 thumbs", "private": true, "default_branch": "main", "empty": false}, {"id": 2, "full_name": "other/repo", "description": "Tools", "private": true, "default_branch": "main", "empty": true}], "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":\"42\",\"full_name\":\"me/project\",\"description\":\"日本語\",\"private\":true,\"default_branch\":\"main\",\"empty\":false}]"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"me/project\",\"description\":\"日本語\",\"private\":1,\"default_branch\":\"main\",\"empty\":false}]"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"日本語\",\"empty\":false}]"], "ok": [{"id": 42, "full_name": "me/project", "description": "Tools", "private": true, "default_branch": "日本語", "empty": false}], "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":false,\"mirror\":true,\"ignored\":\"👍🏽 thumbs\"}]"], "ok": [{"id": 42, "full_name": "me/project", "description": "Tools", "private": true, "default_branch": "main", "empty": false}], "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":null,\"default_branch\":\"main\",\"empty\":false},{\"id\":2,\"full_name\":\"other/repo\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":true}]"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":\"42\",\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"日本語\",\"empty\":false}]"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":0,\"default_branch\":\"main\",\"empty\":false}]"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":2147483648,\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":false}]"], "ok": [{"id": 2147483648, "full_name": "me/project", "description": "Tools", "private": true, "default_branch": "main", "empty": false}], "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":0,\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":false,\"mirror\":true,\"ignored\":\"upstream field\"}]"], "ok": [{"id": 0, "full_name": "me/project", "description": "Tools", "private": true, "default_branch": "main", "empty": false}], "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"👍🏽 thumbs\",\"empty\":false},{\"id\":2,\"full_name\":\"other/repo\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":true}]"], "ok": [{"id": 42, "full_name": "me/project", "description": "Tools", "private": true, "default_branch": "👍🏽 thumbs", "empty": false}, {"id": 2, "full_name": "other/repo", "description": "Tools", "private": true, "default_branch": "main", "empty": true}], "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":\"\",\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":false}]"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":1,\"default_branch\":\"日本語\",\"empty\":false}]"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":false}]"], "ok": [{"id": 42, "full_name": "", "description": "Tools", "private": true, "default_branch": "main", "empty": false}], "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"日本語\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":false,\"mirror\":true,\"ignored\":\"upstream field\"}]"], "ok": [{"id": 42, "full_name": "日本語", "description": "Tools", "private": true, "default_branch": "main", "empty": false}], "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":null},{\"id\":2,\"full_name\":\"other/repo\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":true}]"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":\"42\",\"full_name\":\"\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":false}]"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":2147483648,\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":1,\"default_branch\":\"main\",\"empty\":false}]"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"me/project\",\"description\":\"\",\"private\":true,\"default_branch\":\"main\",\"empty\":false}]"], "ok": [{"id": 42, "full_name": "me/project", "description": "", "private": true, "default_branch": "main", "empty": false}], "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"me/project\",\"description\":\"日本語\",\"private\":true,\"default_branch\":\"main\",\"empty\":false,\"mirror\":true,\"ignored\":\"upstream field\"}]"], "ok": [{"id": 42, "full_name": "me/project", "description": "日本語", "private": true, "default_branch": "main", "empty": false}], "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":false},{\"id\":-1,\"full_name\":\"other/repo\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":true}]"], "ok": [{"id": 42, "full_name": "me/project", "description": "Tools", "private": true, "default_branch": "main", "empty": false}, {"id": -1, "full_name": "other/repo", "description": "Tools", "private": true, "default_branch": "main", "empty": true}], "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":\"42\",\"full_name\":\"me/project\",\"description\":\"\",\"private\":true,\"default_branch\":\"main\",\"empty\":false}]"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"\",\"description\":\"Tools\",\"private\":1,\"default_branch\":\"main\",\"empty\":false}]"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"\",\"empty\":false}]"], "ok": [{"id": 42, "full_name": "me/project", "description": "Tools", "private": true, "default_branch": "", "empty": false}], "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"日本語\",\"empty\":false,\"mirror\":true,\"ignored\":\"upstream field\"}]"], "ok": [{"id": 42, "full_name": "me/project", "description": "Tools", "private": true, "default_branch": "日本語", "empty": false}], "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":false},{\"id\":2,\"full_name\":\"👍🏽 thumbs\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":true}]"], "ok": [{"id": 42, "full_name": "me/project", "description": "Tools", "private": true, "default_branch": "main", "empty": false}, {"id": 2, "full_name": "👍🏽 thumbs", "description": "Tools", "private": true, "default_branch": "main", "empty": true}], "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":\"42\",\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"\",\"empty\":false}]"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"me/project\",\"description\":\"\",\"private\":1,\"default_branch\":\"main\",\"empty\":false}]"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":-2147483649,\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":false}]"], "ok": [{"id": -2147483649, "full_name": "me/project", "description": "Tools", "private": true, "default_branch": "main", "empty": false}], "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":false,\"mirror\":true,\"ignored\":\"日本語\"}]"], "ok": [{"id": 42, "full_name": "me/project", "description": "Tools", "private": true, "default_branch": "main", "empty": false}], "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":false},{\"id\":2,\"full_name\":\"other/repo\",\"description\":\"👍🏽 thumbs\",\"private\":true,\"default_branch\":\"main\",\"empty\":true}]"], "ok": [{"id": 42, "full_name": "me/project", "description": "Tools", "private": true, "default_branch": "main", "empty": false}, {"id": 2, "full_name": "other/repo", "description": "👍🏽 thumbs", "private": true, "default_branch": "main", "empty": true}], "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":\"é\",\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":false}]"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":2147483648,\"default_branch\":\"main\",\"empty\":false}]"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"é\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":false}]"], "ok": [{"id": 42, "full_name": "é", "description": "Tools", "private": true, "default_branch": "main", "empty": false}], "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":2147483648,\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":false,\"mirror\":true,\"ignored\":\"upstream field\"}]"], "ok": [{"id": 2147483648, "full_name": "me/project", "description": "Tools", "private": true, "default_branch": "main", "empty": false}], "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":false},{\"id\":2,\"full_name\":\"other/repo\",\"description\":\"Tools\",\"private\":null,\"default_branch\":\"main\",\"empty\":true}]"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":\"42\",\"full_name\":\"é\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":false}]"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":1,\"default_branch\":\"\",\"empty\":false}]"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"me/project\",\"description\":\"é\",\"private\":true,\"default_branch\":\"main\",\"empty\":false}]"], "ok": [{"id": 42, "full_name": "me/project", "description": "é", "private": true, "default_branch": "main", "empty": false}], "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":false,\"mirror\":true,\"ignored\":\"upstream field\"}]"], "ok": [{"id": 42, "full_name": "", "description": "Tools", "private": true, "default_branch": "main", "empty": false}], "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":false},{\"id\":2,\"full_name\":\"other/repo\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"👍🏽 thumbs\",\"empty\":true}]"], "ok": [{"id": 42, "full_name": "me/project", "description": "Tools", "private": true, "default_branch": "main", "empty": false}, {"id": 2, "full_name": "other/repo", "description": "Tools", "private": true, "default_branch": "👍🏽 thumbs", "empty": true}], "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":\"42\",\"full_name\":\"me/project\",\"description\":\"é\",\"private\":true,\"default_branch\":\"main\",\"empty\":false}]"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":-2147483649,\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":1,\"default_branch\":\"main\",\"empty\":false}]"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"é\",\"empty\":false}]"], "ok": [{"id": 42, "full_name": "me/project", "description": "Tools", "private": true, "default_branch": "é", "empty": false}], "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"me/project\",\"description\":\"\",\"private\":true,\"default_branch\":\"main\",\"empty\":false,\"mirror\":true,\"ignored\":\"upstream field\"}]"], "ok": [{"id": 42, "full_name": "me/project", "description": "", "private": true, "default_branch": "main", "empty": false}], "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":false},{\"id\":2,\"full_name\":\"other/repo\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":null}]"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":\"42\",\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"é\",\"empty\":false}]"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"é\",\"description\":\"Tools\",\"private\":1,\"default_branch\":\"main\",\"empty\":false}]"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":9007199254740993,\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":false}]"], "ok": [{"id": {"$int": "9007199254740993"}, "full_name": "me/project", "description": "Tools", "private": true, "default_branch": "main", "empty": false}], "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"\",\"empty\":false,\"mirror\":true,\"ignored\":\"upstream field\"}]"], "ok": [{"id": 42, "full_name": "me/project", "description": "Tools", "private": true, "default_branch": "", "empty": false}], "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":0,\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":false},{\"id\":2,\"full_name\":\"other/repo\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":true}]"], "ok": [{"id": 0, "full_name": "me/project", "description": "Tools", "private": true, "default_branch": "main", "empty": false}, {"id": 2, "full_name": "other/repo", "description": "Tools", "private": true, "default_branch": "main", "empty": true}], "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":\"İstanbul\",\"full_name\":\"me/project\",\"description\":\"Tools\",\"private\":true,\"default_branch\":\"main\",\"empty\":false}]"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}
+{"fn": "decode_repo_page", "args": ["[{\"id\":42,\"full_name\":\"me/project\",\"description\":\"é\",\"private\":1,\"default_branch\":\"main\",\"empty\":false}]"], "error": "ForgejoError: Forgejo returned an unexpected response.", "post": true}

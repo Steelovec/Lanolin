@@ -1,0 +1,105 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "app/lanolin/forgejo.py",
+  "language": "python",
+  "kind": "pyo3",
+  "crate_name": "git-host-rs",
+  "exports": [
+    {
+      "name": "repo_path",
+      "file": "app/lanolin/forgejo.py",
+      "line": 94,
+      "params": [
+        {
+          "name": "name",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "decode_repo_page",
+      "file": "app/lanolin/forgejo.py",
+      "line": 103,
+      "params": [
+        {
+          "name": "payload",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "dict[]",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "ForgejoError",
+      "file": "app/lanolin/forgejo.py",
+      "line": 17,
+      "reason": "class: inherits from RuntimeError"
+    },
+    {
+      "name": "ForgejoSettings",
+      "file": "app/lanolin/forgejo.py",
+      "line": 22,
+      "reason": "class: `@classmethod` method `from_env`, decorated with `@dataclass`, public class attribute `token`, public class attribute `url`"
+    },
+    {
+      "name": "Repository",
+      "file": "app/lanolin/forgejo.py",
+      "line": 50,
+      "reason": "class: inherits from BaseModel, public class attribute `default_branch`, public class attribute `description`, public class attribute `empty`, public class attribute `full_name`, public class attribute `id`, public class attribute `model_config`, public class attribute `private`"
+    },
+    {
+      "name": "Topics",
+      "file": "app/lanolin/forgejo.py",
+      "line": 61,
+      "reason": "class: inherits from BaseModel, public class attribute `topics`"
+    },
+    {
+      "name": "BranchCommit",
+      "file": "app/lanolin/forgejo.py",
+      "line": 65,
+      "reason": "class: inherits from BaseModel, public class attribute `id`"
+    },
+    {
+      "name": "Branch",
+      "file": "app/lanolin/forgejo.py",
+      "line": 69,
+      "reason": "class: inherits from BaseModel, public class attribute `commit`"
+    },
+    {
+      "name": "TreeEntry",
+      "file": "app/lanolin/forgejo.py",
+      "line": 73,
+      "reason": "class: inherits from BaseModel, public class attribute `mode`, public class attribute `path`, public class attribute `type`"
+    },
+    {
+      "name": "TreePage",
+      "file": "app/lanolin/forgejo.py",
+      "line": 79,
+      "reason": "class: inherits from BaseModel, public class attribute `tree`, public class attribute `truncated`"
+    },
+    {
+      "name": "Forgejo",
+      "file": "app/lanolin/forgejo.py",
+      "line": 112,
+      "reason": "class: async or generator method `repositories`, public attribute `client`, public attribute `settings`"
+    }
+  ],
+  "messages": true,
+  "end_state": "scaffold"
+}

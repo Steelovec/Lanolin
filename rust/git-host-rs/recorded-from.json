@@ -1,0 +1,27 @@
+{
+  "unit": "app/lanolin/forgejo.py",
+  "files": 3,
+  "fingerprint": "4f1f086ffe4f5f9f",
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": true
+  },
+  "cases": 596,
+  "cases_hash": "f0605af94882eea6",
+  "coverage": {
+    "lines": 164,
+    "reached": 71,
+    "files": [
+      {
+        "file": "app/lanolin/forgejo.py",
+        "lines": 164,
+        "reached": 71,
+        "missed": "28-37, 39-41, 43-44, 47, 114-115, 119-133, 136-140, 143-147, 150, 153-159, 162-168, 170-175, 177-182, 184-192, 194-202, 204, 207-208, 211-212"
+      }
+    ]
+  },
+  "generated": 596,
+  "dropped": 0,
+  "inapplicable": 0
+}

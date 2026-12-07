@@ -1,0 +1,13 @@
+bin.name = "lanolin"
+args = ["propose", "--repo", "straße"]
+env.add.FORGEJO_TOKEN = "fixture-token"
+env.add.FORGEJO_URL = "https://forgejo.test"
+env.add.LANOLIN_ALLOW_PRIVATE_TO_REMOTE = "false"
+env.add.LANOLIN_API_KEY = ""
+env.add.LANOLIN_BASE_URL = "http://127.0.0.1:11434/v1"
+env.add.LANOLIN_MAX_INPUT_CHARS = "6000"
+env.add.LANOLIN_MODEL = "fixture-model"
+env.add.LANOLIN_PROVIDER = "ollama"
+env.add.LANOLIN_TIMEOUT_SECONDS = "30"
+status.code = 1
+fs.sandbox = true

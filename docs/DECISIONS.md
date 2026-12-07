@@ -10,6 +10,7 @@
 - Key metadata and retrieval by repository full name and commit. Use fixture credentials and mock services to characterize the original behavior.
 - The Rust service will keep AI metadata local. An explicit pull mirror sync requests a refresh from the Git host. Legacy `apply` tests that expect description/topic mutations describe a different contract and cannot prove that the local-only Rust behavior is equivalent.
 - Persist mirror requests as coalescing jobs with atomic claims, expiring leases, fenced completion, and bounded retry delay. A request may be delivered again after a crash. Running the Forgejo refresh twice is acceptable and no metadata is written to Forgejo.
+- Gate repository path construction and strict list-response decoding with Python fixture cases. Use a mocked HTTP server to verify authentication, pagination, commit-pinned file reads, and the explicit mirror sync endpoint. The app replay still delegates one transport-error case to Python until the finish work.
 
 ## Existing deployment and Python implementation
 

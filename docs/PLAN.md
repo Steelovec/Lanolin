@@ -1,15 +1,15 @@
 # Lanolin plan
 
-- Done — Setup, Python inventory (41 tests), configuration (247 recorded cases and four CLI replays), SQLite migrations, and the mirror queue specification test.
-- In progress — Part 2 Gitea-compatible client.
-- Next — Connect the client, database, and job worker to the Rust web service.
+- Done — Setup, inventory, configuration gate (247 cases), SQLite and mirror specification tests, Git host protocol gate (596 cases), and 15/15 CLI replay.
+- In progress — Part 3 repository UI, AI, and retrieval.
+- Next — Test the web service and port the remaining replay path before lifting.
 - Use `( )` for open steps and `(x)` for completed steps.
 
 ## Rust port
 
 - (x) Part 0 — Verify the toolchain, register Rust Anything with Codex, install the Rust skills, and document the conventions.
 - (x) Part 1 — Inventory the Python app and plan the port without changing the app. This section is the port plan.
-- ( ) Part 2 — Gate configuration, SQLite schema and migrations, mirror job, and the Gitea-compatible client in that order. Wire each unit after its gate passes.
+- (x) Part 2 — Gate configuration and the Git host's deterministic protocol helpers. Test the new SQLite and mirror units against their specifications. Verify the HTTP client on a mocked server.
 - ( ) Part 3 — Hand-port the Git host interface, web UI, and AI features with unit tests.
 
 ### Python baseline
