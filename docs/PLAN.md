@@ -1,8 +1,8 @@
 # Lanolin plan
 
-- Done — Setup and inventory, both deterministic gates, SQLite and mirror tests, the web service, and Rust CLI cutover. `app lift` passed all 15 cases with Python hidden. Playwright verified indexing and chat with file citations on a mocked repository.
-- In progress — Verify the committed lifted app.
-- Next — Remove the Python source in its own commit.
+- Done — Setup, inventory, both deterministic gates, SQLite and mirror tests, the web service, CLI cutover, and Python removal. The lifted app passed all 15 CLI cases with Python hidden. Playwright verified indexing and chat with file citations on a mocked repository.
+- In progress — None.
+- Next — Configure the deployed Git host and AI endpoints for live use.
 - Use `( )` for open steps and `(x)` for completed steps.
 
 ## Rust port
@@ -11,10 +11,11 @@
 - (x) Part 1 — Inventory the Python app and plan the port without changing the app. This section is the port plan.
 - (x) Part 2 — Gate configuration and the Git host's deterministic protocol helpers. Test the new SQLite and mirror units against their specifications. Verify the HTTP client on a mocked server.
 - (x) Part 3 — Build the Git host interface, web UI, and AI features with tests.
+- (x) Finish — Lift into a standalone Rust app, verify the recorded cases and Rust tests, and retire the original Python CLI in a separate commit.
 
 ### Python baseline
 
-The Lanolin app is a Python 3.12 CLI. The web UIs in Compose belong to Forgejo and Gitea Mirror. From `app/`, install `requirements.txt` in a Python environment, then run `python -m lanolin --help` or `python -m pytest`. The commands are `describe PATH [--private]`, `check-provider`, `propose`, and `apply`.
+The original Lanolin app was a Python 3.12 CLI. The web UIs in Compose belonged to Forgejo and Gitea Mirror. Its commands were `describe PATH [--private]`, `check-provider`, `propose`, and `apply`.
 
 `rust-anything analyze . --lang python` found one Python package and one caution-rated PyO3 unit, `app/lanolin/`, spanning nine modules and four test files. The analyzer linked zero tests to the unit. The actual suite collected and passed 41.
 
@@ -55,7 +56,9 @@ Python has no SQLite schema or migrations. Forgejo and Gitea Mirror own their se
 | 5 | Git host trait and web UI | New service. Mock-server and router tests cover repository listing, file access, commits, sync, rendering, and repository-scoped SSE. |
 | 6 | AI, queue, and retrieval | Model answers and live network are nondeterministic. Test validation, retry, cache isolation, job retries, vector lookup, and citations with fixtures and fake providers. Existing `test_describe.py`, `test_provider.py`, and `test_cli.py` cover the original provider and metadata behavior. |
 
-Gate risks include Python Unicode and URL normalization, exception identity, map ordering, unbounded Python integers, and timing. A CLI replay that reaches `apply` can observe Forgejo writes, which conflict with the new service contract. Retain the Python source and record this incompatibility explicitly. Use fixed inputs, temporary state, and mock services for replay.
+Gate risks include Python Unicode and URL normalization, exception identity, map ordering, unbounded Python integers, and timing. The port retired the original `apply` write workflow and kept its source in Git history. Replays use fixed inputs, temporary state, and fixture service settings.
+
+The original source and PyO3 bridges are available in pre-lift commit `66e03af`. Both deterministic gates passed again against an archive of that commit, with the archived `app/` on `PYTHONPATH`. The lifted app runs the CLI recordings from `rust/app-cases/` in `cargo test`. Its standard test and lint commands are in the [README](../README.md#test).
 
 ## Phase 1 — Infrastructure
 
