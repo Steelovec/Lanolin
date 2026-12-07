@@ -1,8 +1,8 @@
 # Lanolin plan
 
-- Done — Setup, inventory, configuration gate (247 cases), SQLite and mirror specification tests, Git host protocol gate (596 cases), and 15/15 CLI replay.
-- In progress — Part 3 repository UI, AI, and retrieval.
-- Next — Test the web service and port the remaining replay path before lifting.
+- Done — Setup and inventory, both deterministic gates, SQLite and mirror tests, and the repository web service with cached metadata and commit-scoped streaming chat.
+- In progress — Finish CLI cutover and replay, then run `app lift`.
+- Next — Verify the lifted app and remove the Python source in its own commit.
 - Use `( )` for open steps and `(x)` for completed steps.
 
 ## Rust port
@@ -10,7 +10,7 @@
 - (x) Part 0 — Verify the toolchain, register Rust Anything with Codex, install the Rust skills, and document the conventions.
 - (x) Part 1 — Inventory the Python app and plan the port without changing the app. This section is the port plan.
 - (x) Part 2 — Gate configuration and the Git host's deterministic protocol helpers. Test the new SQLite and mirror units against their specifications. Verify the HTTP client on a mocked server.
-- ( ) Part 3 — Hand-port the Git host interface, web UI, and AI features with unit tests.
+- (x) Part 3 — Build the Git host interface, web UI, and AI features with tests.
 
 ### Python baseline
 
@@ -33,7 +33,7 @@ The Lanolin app is a Python 3.12 CLI. The web UIs in Compose belong to Forgejo a
 
 Python stores proposals in `proposals.json`. Its root has `forgejo_url` and `proposals[]`. Each proposal has `repo`, `repo_id`, `old_description`, `old_topics[]`, and `new` with `description`, `tags[]`, and `confidence`. The default path is relative to the CLI working directory. Python creates the file with mode 0600 and atomically swaps it into place.
 
-Lanolin has no current SQLite schema or migrations. Forgejo and Gitea Mirror own their separate SQLite stores under `data/`. Proposed Lanolin-owned tables are `repositories(full_name PK, host_id, head_sha)`, `metadata(full_name FK, commit_sha, description, tags_json, PRIMARY KEY(full_name, commit_sha))`, and `jobs(id PK, full_name FK, commit_sha, kind, attempts, available_at, lease_until, state)` with a unique job identity on `(full_name, commit_sha, kind)`. Retrieval adds `chunks(id PK, full_name FK, commit_sha, path, line_start, line_end, content)` and a sqlite-vec virtual table keyed by chunk ID. SQLx migrations create these tables in a separate Lanolin database. Migration tests should open a fresh database and reopen it to verify idempotence.
+Python has no SQLite schema or migrations. Forgejo and Gitea Mirror own their separate SQLite stores under `data/`. Lanolin's SQLx migrations create `repositories(full_name PK, host_id, head_sha)`, `metadata(full_name FK, commit_sha, description, tags_json, PRIMARY KEY(full_name, commit_sha))`, and `jobs(id PK, full_name FK, commit_sha, kind, attempts, available_at, lease_until, state)` with a unique job identity on `(full_name, commit_sha, kind)`. Retrieval stores file and line sections and embedding BLOBs in `chunks`. `indexed_commits` tracks completed indexes. Both use repository name, commit, and model, and sqlite-vec ranks results with cosine distance. The migration test opens a fresh database and reopens it.
 
 ### External calls and configuration
 

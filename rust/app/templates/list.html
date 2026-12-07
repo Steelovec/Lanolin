@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Repositories · Lanolin{% endblock %}
+{% block body %}
+<h1>Repositories</h1>
+{% if rows.is_empty() %}
+<p>No repositories are available with the configured Git host token.</p>
+{% else %}
+<ul class="repositories">
+  {% for row in rows %}
+  <li>
+    <a class="repo-name" href="{{ row.url }}">{{ row.name }}</a>
+    {% if !row.description.is_empty() %}<p>{{ row.description }}</p>{% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

@@ -11,6 +11,9 @@
 - The Rust service will keep AI metadata local. An explicit pull mirror sync requests a refresh from the Git host. Legacy `apply` tests that expect description/topic mutations describe a different contract and cannot prove that the local-only Rust behavior is equivalent.
 - Persist mirror requests as coalescing jobs with atomic claims, expiring leases, fenced completion, and bounded retry delay. A request may be delivered again after a crash. Running the Forgejo refresh twice is acceptable and no metadata is written to Forgejo.
 - Gate repository path construction and strict list-response decoding with Python fixture cases. Use a mocked HTTP server to verify authentication, pagination, commit-pinned file reads, and the explicit mirror sync endpoint. The app replay still delegates one transport-error case to Python until the finish work.
+- Use axum 0.8, Askama, and a locally served htmx 2.0.11 asset. Use POST for questions to keep them out of URLs and send answers and file/line citations as SSE events. Default to single-user loopback access through the existing private deployment model.
+- Use separate Ollama and hosted implementations over their common OpenAI-compatible API. Preserve the private-content opt-in for hosted AI and recheck repository identity and privacy before egress. Retry temporary provider failures using the persistent job queue.
+- Store embeddings in the Lanolin database and use sqlite-vec cosine scoring after filtering by repository identity, commit, and model. This allows different embedding dimensions across models. Index up to 40 supported text files per commit, 240 lines per file, with paths and line ranges for citations.
 
 ## Existing deployment and Python implementation
 

@@ -11,6 +11,8 @@ static MIGRATIONS: Migrator = sqlx::migrate!();
 
 #[derive(Debug, Error)]
 pub enum DbError {
+    #[error("could not initialize sqlite-vec")]
+    Vector,
     #[error("Lanolin database operation failed")]
     Query(#[from] sqlx::Error),
     #[error("Lanolin database migration failed")]
@@ -18,6 +20,7 @@ pub enum DbError {
 }
 
 pub async fn open(path: &Path) -> Result<SqlitePool, DbError> {
+    crate::retrieval::register()?;
     let options = SqliteConnectOptions::new()
         .filename(path)
         .create_if_missing(true)

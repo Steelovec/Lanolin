@@ -1,0 +1,57 @@
+use std::{env, net::SocketAddr, path::PathBuf, sync::Arc};
+
+use anyhow::{Context, Result, bail};
+use lanolin::{
+    ai, db,
+    gitea::Gitea,
+    web,
+    work::{Library, workers},
+};
+use settings_rs::port::{HostConfig, Provider, ProviderConfig};
+
+#[tokio::main]
+pub async fn run() -> Result<()> {
+    let get = |key: &str| env::var(key).ok();
+    let host = HostConfig::from_lookup(get)?;
+    let config = ProviderConfig::from_lookup(get)?;
+    let max_input_chars = config.max_input_chars;
+    let embedding_model = get("LANOLIN_EMBEDDING_MODEL").unwrap_or_else(|| {
+        match config.provider {
+            Provider::Ollama => "nomic-embed-text",
+            Provider::Api => "text-embedding-3-small",
+        }
+        .into()
+    });
+    if embedding_model.trim().is_empty() {
+        bail!("LANOLIN_EMBEDDING_MODEL must name an embedding model");
+    }
+    let path =
+        PathBuf::from(get("LANOLIN_DB_PATH").unwrap_or_else(|| "data/lanolin/lanolin.db".into()));
+    if let Some(parent) = path.parent()
+        && !parent.as_os_str().is_empty()
+    {
+        std::fs::create_dir_all(parent)
+            .context("could not create the Lanolin database directory")?;
+    }
+    let address: SocketAddr = get("LANOLIN_LISTEN_ADDR")
+        .as_deref()
+        .unwrap_or("127.0.0.1:7080")
+        .parse()
+        .context("LANOLIN_LISTEN_ADDR must be a socket address")?;
+    let library = Arc::new(Library {
+        db: db::open(&path).await?,
+        git: Box::new(Gitea::new(host)?),
+        ai: ai::configured(config, embedding_model)?,
+        max_input_chars,
+    });
+    let listener = tokio::net::TcpListener::bind(address)
+        .await
+        .context("could not bind Lanolin listener")?;
+    eprintln!("Lanolin listening on http://{}", listener.local_addr()?);
+    let tasks = workers(library.clone());
+    let result = axum::serve(listener, web::router(library)).await;
+    for task in tasks {
+        task.abort();
+    }
+    result.context("Lanolin server failed")
+}

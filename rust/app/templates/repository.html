@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{{ name }} · Lanolin{% endblock %}
+{% block body %}
+<p class="back"><a href="/">Repositories</a></p>
+<h1>{{ name }}</h1>
+{% if !description.is_empty() %}<p class="description">{{ description }}</p>{% endif %}
+{% if !sha.is_empty() %}<p class="revision">{{ sha }}</p>{% endif %}
+<div class="repo-layout">
+  <section>
+    <h2>Repository actions</h2>
+    <div id="actions" hx-get="{{ url }}/status" hx-trigger="load, every 4s">
+      <p>Loading repository status…</p>
+    </div>
+  </section>
+  <section class="chat">
+    <h2>Ask about this repository</h2>
+    {% if sha.is_empty() %}
+    <p>Chat becomes available once the repository has a commit.</p>
+    {% else %}
+    <form id="chat" action="{{ url }}/chat" method="post">
+      <label for="question">Question</label>
+      <textarea id="question" name="question" maxlength="2000" rows="3" required></textarea>
+      <button type="submit">Ask</button>
+    </form>
+    <p id="chat-status" role="status"></p>
+    <div id="answer" class="answer" aria-live="polite"></div>
+    <ol id="sources" aria-label="File citations"></ol>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

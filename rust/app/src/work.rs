@@ -1,0 +1,353 @@
+use std::{
+    sync::Arc,
+    time::{Duration, SystemTime, UNIX_EPOCH},
+};
+
+use sqlx::SqlitePool;
+use thiserror::Error;
+
+use crate::{
+    ai::{self, Ai, AiError, Metadata},
+    db::{self, DbError},
+    git::{GitHost, Repository},
+    gitea::{Entry, HostError},
+    jobs::{self, Job, Kind, Outcome},
+    retrieval::{self, Source, VectorChunk},
+};
+
+pub struct Library {
+    pub db: SqlitePool,
+    pub git: Box<dyn GitHost>,
+    pub ai: Box<dyn Ai>,
+    pub max_input_chars: usize,
+}
+
+#[derive(Debug, Error)]
+pub enum WorkError {
+    #[error(transparent)]
+    Db(#[from] DbError),
+    #[error(transparent)]
+    Host(#[from] HostError),
+    #[error(transparent)]
+    Ai(#[from] AiError),
+    #[error("repository changed while the request was running")]
+    Identity,
+    #[error("this repository has no commits")]
+    Empty,
+    #[error("repository job timed out")]
+    Timeout,
+}
+
+impl WorkError {
+    fn retry(&self) -> bool {
+        match self {
+            Self::Host(error) => error.transient(),
+            Self::Ai(error) => error.transient(),
+            Self::Db(_) | Self::Timeout => true,
+            _ => false,
+        }
+    }
+}
+
+pub fn now() -> i64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .ok()
+        .and_then(|duration| i64::try_from(duration.as_secs()).ok())
+        .unwrap_or_default()
+}
+
+impl Library {
+    pub async fn current(&self, name: &str) -> Result<(Repository, Option<String>), WorkError> {
+        let repo = self.git.repository(name).await?;
+        if repo.full_name != name {
+            return Err(WorkError::Identity);
+        }
+        let sha = if repo.empty {
+            None
+        } else {
+            self.git
+                .commits(name, &repo.default_branch)
+                .await?
+                .into_iter()
+                .next()
+                .map(|commit| commit.sha)
+        };
+        Ok((repo, sha))
+    }
+
+    pub fn redact(&self, value: &str) -> String {
+        self.ai.redact(&self.git.redact(value))
+    }
+
+    pub async fn metadata(
+        &self,
+        name: &str,
+        sha: &str,
+        host_id: i64,
+    ) -> Result<Option<Metadata>, WorkError> {
+        let cached: Option<(String, String)> = sqlx::query_as(
+            "SELECT description, tags_json FROM metadata JOIN repositories USING(full_name) WHERE full_name = ? AND commit_sha = ? AND host_id = ?",
+        ).bind(name).bind(sha).bind(host_id).fetch_optional(&self.db).await.map_err(DbError::from)?;
+        cached
+            .map(|(description, tags)| {
+                let tags = serde_json::from_str(&tags).map_err(|_| AiError::Response)?;
+                Ok(Metadata { description, tags })
+            })
+            .transpose()
+    }
+
+    pub async fn enqueue(&self, name: &str, kind: Kind) -> Result<(), WorkError> {
+        let (repo, sha) = self.current(name).await?;
+        if !matches!(kind, Kind::Mirror) {
+            self.ai.check_privacy(repo.private)?;
+            if sha.is_none() {
+                return Err(WorkError::Empty);
+            }
+        }
+        db::set_repository(&self.db, name, repo.id, sha.as_deref()).await?;
+        match kind {
+            Kind::Mirror => jobs::request_mirror(&self.db, name, now()).await?,
+            _ => {
+                jobs::enqueue(
+                    &self.db,
+                    kind,
+                    name,
+                    sha.as_deref().ok_or(WorkError::Empty)?,
+                    now(),
+                )
+                .await?
+            }
+        }
+        Ok(())
+    }
+
+    pub(crate) async fn verify_identity(&self, name: &str, id: i64) -> Result<(), WorkError> {
+        let current = self.git.repository(name).await?;
+        if current.id != id || current.full_name != name {
+            return Err(WorkError::Identity);
+        }
+        self.ai.check_privacy(current.private)?;
+        Ok(())
+    }
+
+    async fn run_job(&self, kind: Kind, job: &Job) -> Result<(), WorkError> {
+        let repo = self.git.repository(&job.full_name).await?;
+        let expected: Option<i64> =
+            sqlx::query_scalar("SELECT host_id FROM repositories WHERE full_name = ?")
+                .bind(&job.full_name)
+                .fetch_optional(&self.db)
+                .await
+                .map_err(DbError::from)?;
+        if repo.full_name != job.full_name
+            || repo.id != job.host_id
+            || expected != Some(job.host_id)
+        {
+            return Err(WorkError::Identity);
+        }
+        if matches!(kind, Kind::Mirror) {
+            self.git.mirror_sync(&repo.full_name).await?;
+            return Ok(());
+        }
+        self.ai.check_privacy(repo.private)?;
+        match kind {
+            Kind::Metadata => self.generate(job, &repo).await,
+            Kind::Index => self.index(job, &repo).await,
+            Kind::Mirror => Ok(()),
+        }
+    }
+
+    async fn generate(&self, job: &Job, repo: &Repository) -> Result<(), WorkError> {
+        let name = &job.full_name;
+        let sha = &job.commit_sha;
+        if self.metadata(name, sha, repo.id).await?.is_some() {
+            return Ok(());
+        }
+        let mut tree = self.git.tree(name, sha).await?;
+        tree.retain(supported);
+        tree.sort_by(|left, right| left.path.cmp(&right.path));
+        let readme = if let Some(entry) = tree.iter().find(|entry| is_readme(&entry.path)) {
+            String::from_utf8_lossy(&self.git.file(name, sha, &entry.path).await?).into_owned()
+        } else {
+            String::new()
+        };
+        let budget = self.max_input_chars.min(100_000);
+        let files = tree
+            .iter()
+            .map(|entry| entry.path.as_str())
+            .take(200)
+            .collect::<Vec<_>>()
+            .join("\n");
+        let project = serde_json::json!({
+            "readme": self.redact(&readme).chars().take(budget / 2).collect::<String>(),
+            "file_tree": self.redact(&files).chars().take(budget.div_ceil(2)).collect::<String>(),
+        });
+        self.verify_identity(name, repo.id).await?;
+        let metadata = ai::describe(self.ai.as_ref(), &project.to_string(), repo.private).await?;
+        if self.redact(&metadata.description) != metadata.description
+            || metadata.tags.iter().any(|tag| self.redact(tag) != *tag)
+        {
+            return Err(AiError::Credential.into());
+        }
+        let tags = serde_json::to_string(&metadata.tags).map_err(|_| AiError::Response)?;
+        sqlx::query(
+            "INSERT OR IGNORE INTO metadata(full_name, commit_sha, description, tags_json)
+             SELECT full_name, ?, ?, ? FROM repositories WHERE full_name = ? AND host_id = ?",
+        )
+        .bind(sha)
+        .bind(metadata.description)
+        .bind(tags)
+        .bind(name)
+        .bind(repo.id)
+        .execute(&self.db)
+        .await
+        .map_err(DbError::from)?;
+        Ok(())
+    }
+
+    async fn index(&self, job: &Job, repo: &Repository) -> Result<(), WorkError> {
+        let name = &job.full_name;
+        let sha = &job.commit_sha;
+        let model = self.ai.embedding_model();
+        if retrieval::indexed(&self.db, name, sha, model, repo.id).await? {
+            return Ok(());
+        }
+        let mut tree = self.git.tree(name, sha).await?;
+        tree.retain(supported);
+        tree.sort_by(|left, right| {
+            (!is_readme(&left.path), &left.path).cmp(&(!is_readme(&right.path), &right.path))
+        });
+        let mut chunks = Vec::new();
+        for entry in tree.into_iter().take(40) {
+            let raw = self.git.file(name, sha, &entry.path).await?;
+            let Ok(text) = std::str::from_utf8(&raw) else {
+                continue;
+            };
+            if text.contains('\0') {
+                continue;
+            }
+            let text = self.redact(text);
+            let lines: Vec<_> = text.lines().take(240).collect();
+            for (index, lines) in lines.chunks(30).enumerate() {
+                let content = lines.join("\n").chars().take(1800).collect::<String>();
+                if content.trim().is_empty() {
+                    continue;
+                }
+                self.verify_identity(name, repo.id).await?;
+                let embedding = self.ai.embed(&content).await?;
+                chunks.push(VectorChunk {
+                    source: Source {
+                        path: self.redact(&entry.path),
+                        line_start: (index * 30 + 1) as i64,
+                        line_end: (index * 30 + lines.len()) as i64,
+                        content,
+                    },
+                    embedding,
+                });
+            }
+        }
+        let mut transaction = self
+            .db
+            .begin_with("BEGIN IMMEDIATE")
+            .await
+            .map_err(DbError::from)?;
+        let current: Option<i64> =
+            sqlx::query_scalar("SELECT host_id FROM repositories WHERE full_name = ?")
+                .bind(name)
+                .fetch_optional(&mut *transaction)
+                .await
+                .map_err(DbError::from)?;
+        if current != Some(repo.id) {
+            return Err(WorkError::Identity);
+        }
+        retrieval::store(&mut transaction, name, sha, model, chunks).await?;
+        transaction.commit().await.map_err(DbError::from)?;
+        Ok(())
+    }
+
+    pub async fn process_one(&self, kind: Kind, time: i64) -> Result<bool, WorkError> {
+        let Some(job) = jobs::claim(&self.db, kind, time).await? else {
+            return Ok(false);
+        };
+        let result = tokio::time::timeout(Duration::from_secs(720), self.run_job(kind, &job))
+            .await
+            .unwrap_or(Err(WorkError::Timeout));
+        let outcome = match result {
+            Ok(()) => Outcome::Done,
+            Err(error) if error.retry() => Outcome::Retry,
+            Err(_) => Outcome::Failed,
+        };
+        jobs::settle(&self.db, &job, outcome, time.max(now())).await?;
+        Ok(true)
+    }
+}
+
+pub fn workers(library: Arc<Library>) -> [tokio::task::JoinHandle<()>; 3] {
+    [Kind::Mirror, Kind::Metadata, Kind::Index].map(|kind| {
+        let library = library.clone();
+        tokio::spawn(async move {
+            loop {
+                match library.process_one(kind, now()).await {
+                    Ok(true) => continue,
+                    Ok(false) => (),
+                    Err(error) => eprintln!("{error}"),
+                }
+                tokio::time::sleep(Duration::from_millis(700)).await;
+            }
+        })
+    })
+}
+
+fn is_readme(path: &str) -> bool {
+    matches!(
+        path.to_ascii_lowercase().as_str(),
+        "readme" | "readme.md" | "readme.rst" | "readme.txt" | "readme.markdown"
+    )
+}
+
+fn supported(entry: &Entry) -> bool {
+    entry.kind == "blob"
+        && matches!(entry.mode.as_str(), "100644" | "100755")
+        && entry.path.split('/').all(|segment| {
+            let lower = segment.to_ascii_lowercase();
+            !lower.is_empty()
+                && !lower.starts_with('.')
+                && !matches!(
+                    lower.as_str(),
+                    "vendor"
+                        | "node_modules"
+                        | "target"
+                        | "build"
+                        | "dist"
+                        | "venv"
+                        | "env"
+                        | "secrets"
+                )
+        })
+        && (is_readme(&entry.path)
+            || entry.path.rsplit_once('.').is_some_and(|(_, ext)| {
+                matches!(
+                    ext.to_ascii_lowercase().as_str(),
+                    "txt"
+                        | "md"
+                        | "rst"
+                        | "rs"
+                        | "py"
+                        | "sh"
+                        | "go"
+                        | "java"
+                        | "js"
+                        | "ts"
+                        | "tsx"
+                        | "jsx"
+                        | "c"
+                        | "h"
+                        | "cpp"
+                        | "sql"
+                        | "rb"
+                        | "php"
+                        | "css"
+                        | "html"
+                )
+            }))
+}

@@ -23,6 +23,7 @@ impl Kind {
 pub struct Job {
     id: i64,
     pub full_name: String,
+    pub host_id: i64,
     pub commit_sha: String,
     pub attempts: i64,
 }
@@ -38,7 +39,7 @@ pub async fn enqueue(
         "INSERT INTO jobs(full_name, commit_sha, kind, available_at) VALUES (?, ?, ?, ?)
         ON CONFLICT(full_name, commit_sha, kind) DO UPDATE SET
           state = 'queued', available_at = excluded.available_at, lease_until = NULL
-        WHERE jobs.state = 'failed' OR (jobs.state = 'done' AND jobs.kind = 'mirror')",
+        WHERE jobs.state = 'failed' OR (jobs.state = 'done' AND jobs.kind IN ('mirror', 'index'))",
     )
     .bind(full_name)
     .bind(commit_sha)
@@ -56,7 +57,8 @@ pub async fn claim(pool: &SqlitePool, kind: Kind, now: i64) -> Result<Option<Job
          WHERE id = (SELECT id FROM jobs WHERE kind = ? AND
            ((state = 'queued' AND available_at <= ?) OR (state = 'running' AND lease_until <= ?))
            ORDER BY available_at, id LIMIT 1)
-         RETURNING id, full_name, commit_sha, attempts",
+         RETURNING id, full_name, commit_sha, attempts,
+           (SELECT host_id FROM repositories WHERE repositories.full_name = jobs.full_name) AS host_id",
     )
     .bind(lease)
     .bind(kind.name())

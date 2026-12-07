@@ -1,0 +1,42 @@
+use async_trait::async_trait;
+pub use git_host_rs::port::Repository;
+
+use crate::gitea::{Commit, Entry, Gitea, HostError};
+
+#[async_trait]
+pub trait GitHost: Send + Sync {
+    async fn list_repos(&self) -> Result<Vec<Repository>, HostError>;
+    async fn repository(&self, name: &str) -> Result<Repository, HostError>;
+    async fn tree(&self, name: &str, sha: &str) -> Result<Vec<Entry>, HostError>;
+    async fn file(&self, name: &str, sha: &str, path: &str) -> Result<Vec<u8>, HostError>;
+    async fn commits(&self, name: &str, branch: &str) -> Result<Vec<Commit>, HostError>;
+    async fn mirror_sync(&self, name: &str) -> Result<(), HostError>;
+    fn redact(&self, text: &str) -> String {
+        text.to_owned()
+    }
+}
+
+#[async_trait]
+impl GitHost for Gitea {
+    async fn list_repos(&self) -> Result<Vec<Repository>, HostError> {
+        Gitea::list_repos(self).await
+    }
+    async fn repository(&self, name: &str) -> Result<Repository, HostError> {
+        Gitea::repository(self, name).await
+    }
+    async fn tree(&self, name: &str, sha: &str) -> Result<Vec<Entry>, HostError> {
+        Gitea::tree(self, name, sha).await
+    }
+    async fn file(&self, name: &str, sha: &str, path: &str) -> Result<Vec<u8>, HostError> {
+        Gitea::file(self, name, sha, path).await
+    }
+    async fn commits(&self, name: &str, branch: &str) -> Result<Vec<Commit>, HostError> {
+        Gitea::commits(self, name, branch).await
+    }
+    async fn mirror_sync(&self, name: &str) -> Result<(), HostError> {
+        Gitea::mirror_sync(self, name).await
+    }
+    fn redact(&self, text: &str) -> String {
+        Gitea::redact(self, text)
+    }
+}

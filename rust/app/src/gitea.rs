@@ -61,6 +61,10 @@ struct TreePage {
 }
 
 impl Gitea {
+    pub fn redact(&self, text: &str) -> String {
+        text.replace(&self.token, "[redacted]")
+    }
+
     pub fn new(config: HostConfig) -> Result<Self, HostError> {
         let client = Client::builder()
             .no_proxy()

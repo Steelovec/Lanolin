@@ -1,0 +1,18 @@
+{% if !tags.is_empty() %}
+<ul class="tags" aria-label="Tags">
+  {% for tag in tags %}<li>{{ tag }}</li>{% endfor %}
+</ul>
+{% endif %}
+{% if !sha.is_empty() %}
+<form hx-post="{{ url }}/metadata" hx-target="#message">
+  <button type="submit">Generate description and tags</button>
+</form>
+<form hx-post="{{ url }}/index" hx-target="#message">
+  <button type="submit">Index files for chat</button>
+</form>
+{% endif %}
+<form hx-post="{{ url }}/mirror" hx-target="#message">
+  <button type="submit">Request mirror sync</button>
+</form>
+{% if !status.is_empty() %}<p>{{ status }}</p>{% endif %}
+<div id="message" role="status"></div>

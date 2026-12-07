@@ -19,9 +19,17 @@ sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio",
 thiserror = "2"
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "time"] }
 git-host-rs = { path = "../git-host-rs", default-features = false }
+axum = "0.8"
+askama = "0.16"
+async-trait = "0.1"
+eventsource-stream = "0.2"
+futures-util = "0.3"
+anyhow = "1"
+libsqlite3-sys = "0.30"
+sqlite-vec = "0.1.6"
 
 [workspace]
 
 [dev-dependencies]
-axum = "0.8"
 tempfile = "3"
+tower = { version = "0.5", features = ["util"] }

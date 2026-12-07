@@ -1,0 +1,40 @@
+:root {
+  color-scheme: light;
+  --paper: #f1f5f4;
+  --sheet: #fbfdfc;
+  --ink: #172f36;
+  --muted: #435b64;
+  --line: #b7c8c9;
+  --action: #006471;
+}
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--ink); background: var(--paper); font: 1rem/1.55 system-ui, sans-serif; }
+.frame { max-width: 67rem; padding-inline: clamp(1.1rem, 5vw, 3rem); margin-inline: auto; }
+main { padding-block: 2rem 5rem; }
+.masthead { color: white; background: var(--ink); border-bottom: .28rem solid #66aaa8; }
+.masthead .frame { padding-block: .8rem; }
+.wordmark { color: inherit; font: bold 1.45rem Georgia, serif; text-decoration: none; }
+h1 { margin: 0 0 1rem; font: 2.8rem/1.15 Georgia, serif; overflow-wrap: anywhere; }
+h2 { font-size: 1.2rem; margin-top: 0; }
+a { color: var(--action); text-underline-offset: .22em; }
+a:focus-visible, button:focus-visible, textarea:focus-visible { outline: 3px solid #007f94; outline-offset: 3px; }
+.repositories { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--line); }
+.repositories li { padding: .8rem 0; border-bottom: 1px solid var(--line); }
+.repositories p, .description, .revision { color: var(--muted); margin: .2rem 0; }
+.repo-name, .revision, #sources { font-family: ui-monospace, monospace; overflow-wrap: anywhere; }
+.repo-name { font-weight: 650; }
+.revision, #sources { font-size: .86rem; }
+.back { margin-top: 0; }
+.repo-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 2rem; align-items: start; margin-top: 2rem; }
+.chat { border-top: 4px solid #66aaa8; background: var(--sheet); padding: 1.2rem; }
+form { margin-bottom: .55rem; }
+button, textarea { font: inherit; }
+button { padding: .35rem .7rem; color: var(--action); background: var(--sheet); border: 1px solid var(--action); cursor: pointer; }
+button:hover { color: white; background: var(--action); }
+button:disabled { opacity: .6; cursor: wait; }
+textarea { display: block; width: 100%; margin: .35rem 0 .65rem; border: 1px solid var(--line); padding: .45rem; color: var(--ink); resize: vertical; }
+.tags { display: flex; flex-wrap: wrap; gap: .35rem; padding: 0; list-style: none; }
+.tags li { border: 1px solid var(--line); padding: .05rem .45rem; }
+.answer { white-space: pre-wrap; overflow-wrap: anywhere; }
+#chat-status:empty, #sources:empty { display: none; }
+@media (max-width: 44rem) { .repo-layout { grid-template-columns: 1fr; gap: 1.4rem; } h1 { font-size: 2.2rem; } }
