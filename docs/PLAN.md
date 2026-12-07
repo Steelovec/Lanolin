@@ -1,8 +1,8 @@
 # Lanolin plan
 
-- Done — Setup, Python inventory (41 tests), configuration (247 recorded cases and four CLI replays), and the SQLite migration specification test.
-- In progress — Part 2 mirror job queue.
-- Next — Gate the existing Git host behavior.
+- Done — Setup, Python inventory (41 tests), configuration (247 recorded cases and four CLI replays), SQLite migrations, and the mirror queue specification test.
+- In progress — Part 2 Gitea-compatible client.
+- Next — Connect the client, database, and job worker to the Rust web service.
 - Use `( )` for open steps and `(x)` for completed steps.
 
 ## Rust port
