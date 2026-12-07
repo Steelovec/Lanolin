@@ -88,6 +88,10 @@ impl Gitea {
         text.replace(&self.token, "[redacted]")
     }
 
+    pub fn protected_suffix(&self, text: &str) -> usize {
+        crate::ai::protected_suffix(text, &self.token)
+    }
+
     pub fn new(config: HostConfig) -> Result<Self, HostError> {
         let client = Client::builder()
             .no_proxy()

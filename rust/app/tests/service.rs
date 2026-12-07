@@ -100,7 +100,12 @@ async fn remote(State(state): State<Arc<Fixture>>, request: Request) -> Response
                 );
                 return (
                     [("content-type", "text/event-stream")],
-                    "data: {\"choices\":[{\"delta\":{\"content\":\"Uses SQLite [README.md:1].\"}}]}\n\ndata: [DONE]\n\n",
+                    concat!(
+                        "data: {\"choices\":[{\"delta\":{\"content\":\"Uses SQLite [README.md:1].\"}}]}\n\n",
+                        "data: {\"choices\":[{\"delta\":{\"content\":\"fixture-\"}}]}\n\n",
+                        "data: {\"choices\":[{\"delta\":{\"content\":\"token\"}}]}\n\n",
+                        "data: [DONE]\n\n"
+                    ),
                 ).into_response();
             }
             assert_eq!(request["reasoning_effort"], "none");
@@ -167,6 +172,7 @@ async fn repository_actions_cache_metadata_and_stream_commit_scoped_citations() 
         max_input_chars: 6000,
         max_file_bytes: 128 * 1024,
         embedding_parallelism: 3,
+        chat_chunks: 4,
         job_timeout: std::time::Duration::from_secs(720),
     });
     let app = web::router(library.clone());
@@ -232,6 +238,7 @@ async fn repository_actions_cache_metadata_and_stream_commit_scoped_citations() 
     assert!(answer.contains("event: sources") && answer.contains("README.md"));
     assert!(answer.contains("event: text") && answer.contains("Uses SQLite"));
     assert!(answer.contains("event: done"));
+    assert!(answer.contains("[redacted]") && !answer.contains("fixture-"));
     let calls = fixture.embeddings.load(Ordering::SeqCst);
     fixture.advance.store(1, Ordering::SeqCst);
     library.discover().await.unwrap();

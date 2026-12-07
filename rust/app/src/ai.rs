@@ -46,6 +46,9 @@ pub trait Ai: Send + Sync {
     fn check_privacy(&self, private: bool) -> Result<(), AiError>;
     fn embedding_model(&self) -> &str;
     fn redact(&self, text: &str) -> String;
+    fn protected_suffix(&self, _text: &str) -> usize {
+        0
+    }
     async fn complete(&self, system: &str, data: &str) -> Result<String, AiError>;
     async fn complete_metadata(&self, system: &str, data: &str) -> Result<String, AiError> {
         self.complete(system, data).await
@@ -133,6 +136,9 @@ impl Ai for Hosted {
     fn redact(&self, text: &str) -> String {
         text.replace(&self.0.config.api_key, "[redacted]")
     }
+    fn protected_suffix(&self, text: &str) -> usize {
+        protected_suffix(text, &self.0.config.api_key)
+    }
     async fn complete(&self, system: &str, data: &str) -> Result<String, AiError> {
         self.0.complete(system, data, false).await
     }
@@ -176,6 +182,15 @@ struct EmbeddingResult {
 struct Embedding {
     index: Option<usize>,
     embedding: Vec<f32>,
+}
+
+pub(crate) fn protected_suffix(text: &str, secret: &str) -> usize {
+    secret
+        .char_indices()
+        .map(|(index, _)| index)
+        .rev()
+        .find(|&index| text.ends_with(&secret[..index]))
+        .unwrap_or(0)
 }
 
 impl OpenAi {
@@ -229,9 +244,17 @@ impl OpenAi {
     }
 
     async fn stream(&self, system: &str, data: &str) -> Result<TextStream, AiError> {
-        let response = self
-            .post("/chat/completions", self.prompt(system, data, true))
-            .await?;
+        let qwen = self.config.model.to_ascii_lowercase().contains("qwen3");
+        let system = if qwen {
+            format!("/no_think\n{system}")
+        } else {
+            system.to_owned()
+        };
+        let mut prompt = self.prompt(&system, data, true);
+        if qwen && self.config.provider == Kind::Ollama {
+            prompt["reasoning_effort"] = json!("none");
+        }
+        let response = self.post("/chat/completions", prompt).await?;
         let chunks = response
             .bytes_stream()
             .eventsource()

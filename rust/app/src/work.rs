@@ -25,6 +25,7 @@ pub struct Library {
     pub max_file_bytes: usize,
     pub embedding_parallelism: usize,
     pub job_timeout: Duration,
+    pub chat_chunks: u32,
 }
 
 #[derive(Debug, Error)]
@@ -158,6 +159,17 @@ impl Library {
 
     pub fn redact(&self, value: &str) -> String {
         self.ai.redact(&self.git.redact(value))
+    }
+
+    pub fn redact_stream_piece(&self, pending: &mut String, token: &str) -> String {
+        pending.push_str(token);
+        let mut safe = self.redact(pending);
+        let suffix = self
+            .ai
+            .protected_suffix(&safe)
+            .max(self.git.protected_suffix(&safe));
+        *pending = safe.split_off(safe.len() - suffix);
+        safe
     }
 
     pub async fn metadata(

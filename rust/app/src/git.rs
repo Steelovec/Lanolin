@@ -14,6 +14,9 @@ pub trait GitHost: Send + Sync {
     fn redact(&self, text: &str) -> String {
         text.to_owned()
     }
+    fn protected_suffix(&self, _text: &str) -> usize {
+        0
+    }
 }
 
 #[async_trait]
@@ -38,5 +41,8 @@ impl GitHost for Gitea {
     }
     fn redact(&self, text: &str) -> String {
         Gitea::redact(self, text)
+    }
+    fn protected_suffix(&self, text: &str) -> usize {
+        Gitea::protected_suffix(self, text)
     }
 }

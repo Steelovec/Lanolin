@@ -144,13 +144,14 @@ pub async fn nearest(
     model: &str,
     query: &[f32],
     host_id: i64,
+    limit: u32,
 ) -> Result<Vec<Source>, DbError> {
     let vectors = blob(query);
     let sources = sqlx::query_as(
         "SELECT path, line_start, line_end, content FROM chunks JOIN repositories USING(full_name)
          WHERE full_name = ? AND commit_sha = ? AND model = ? AND host_id = ?
          AND length(embedding) = length(?)
-         ORDER BY vec_distance_cosine(embedding, ?), path, line_start LIMIT 5",
+         ORDER BY vec_distance_cosine(embedding, ?), path, line_start LIMIT ?",
     )
     .bind(name)
     .bind(sha)
@@ -158,6 +159,7 @@ pub async fn nearest(
     .bind(host_id)
     .bind(&vectors)
     .bind(&vectors)
+    .bind(limit)
     .fetch_all(db)
     .await?;
     Ok(sources)
@@ -201,7 +203,7 @@ mod tests {
             .unwrap();
         }
         transaction.commit().await.unwrap();
-        let sources = nearest(&db, "one/repo", "abc", "model", &[1.0, 0.0], 1)
+        let sources = nearest(&db, "one/repo", "abc", "model", &[1.0, 0.0], 1, 1)
             .await
             .unwrap();
         assert_eq!(sources.len(), 1);

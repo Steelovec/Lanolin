@@ -38,6 +38,7 @@ pub async fn library(git: Gitea, config: ProviderConfig) -> Result<Library> {
         max_input_chars,
         max_file_bytes,
         embedding_parallelism: positive_env("LANOLIN_EMBEDDING_PARALLELISM", 3, 16)?,
+        chat_chunks: positive_env("LANOLIN_CHAT_CHUNKS", 4, 12)? as u32,
         job_timeout: Duration::from_secs(
             positive_env("LANOLIN_JOB_TIMEOUT_SECONDS", 720, 840)? as u64
         ),
