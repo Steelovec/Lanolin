@@ -12,7 +12,7 @@
 - (x) Batch and parallelize embeddings with bounded retries.
 - (x) Generate metadata with a short, no-thinking prompt.
 - (x) Bound chat context and stream answers.
-- ( ) Report job timings and queue status.
+- (x) Report job timings and queue status.
 - ( ) Show searchable repository cards.
 - ( ) Put chat first on the repository page.
 - ( ) Offer one manual refresh action.

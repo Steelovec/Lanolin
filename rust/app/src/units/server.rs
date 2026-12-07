@@ -36,6 +36,7 @@ pub async fn library(git: Gitea, config: ProviderConfig) -> Result<Library> {
         git: Box::new(git),
         ai: ai::configured(config, embedding_model)?,
         max_input_chars,
+        stats: Default::default(),
         max_file_bytes,
         embedding_parallelism: positive_env("LANOLIN_EMBEDDING_PARALLELISM", 3, 16)?,
         chat_chunks: positive_env("LANOLIN_CHAT_CHUNKS", 4, 12)? as u32,

@@ -10,7 +10,7 @@ pub enum Kind {
 }
 
 impl Kind {
-    fn name(self) -> &'static str {
+    pub fn name(self) -> &'static str {
         match self {
             Self::Mirror => "mirror",
             Self::Metadata => "metadata",
@@ -21,7 +21,7 @@ impl Kind {
 
 #[derive(sqlx::FromRow)]
 pub struct Job {
-    id: i64,
+    pub id: i64,
     pub full_name: String,
     pub host_id: i64,
     pub commit_sha: String,
@@ -71,7 +71,7 @@ pub async fn claim(pool: &SqlitePool, kind: Kind, now: i64) -> Result<Option<Job
     Ok(next)
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug)]
 pub enum Outcome {
     Done,
     Retry,

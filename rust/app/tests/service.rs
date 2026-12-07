@@ -170,6 +170,7 @@ async fn repository_actions_cache_metadata_and_stream_commit_scoped_citations() 
         ),
         ai: ai::configured(settings, "fixture-embedding".into()).unwrap(),
         max_input_chars: 6000,
+        stats: Default::default(),
         max_file_bytes: 128 * 1024,
         embedding_parallelism: 3,
         chat_chunks: 4,
@@ -227,6 +228,9 @@ async fn repository_actions_cache_metadata_and_stream_commit_scoped_citations() 
     assert!(library.process_one(Kind::Index, now()).await.unwrap());
     assert!(library.process_one(Kind::Mirror, now()).await.unwrap());
     assert_eq!(fixture.mirror.load(Ordering::SeqCst), 1);
+    let (status, page) = hit(&app, "GET", "/status", "").await;
+    assert_eq!(status, StatusCode::OK);
+    assert!(page.contains("Average time per file"));
     let (status, answer) = hit(
         &app,
         "POST",

@@ -29,6 +29,7 @@ use crate::{
 pub fn router(state: Arc<Library>) -> Router {
     Router::new()
         .route("/", get(list))
+        .route("/status", get(queue_status))
         .route("/health", get(|| async { "ok" }))
         .route("/repos/{owner}/{repo}", get(repo))
         .route("/repos/{owner}/{repo}/status", get(status))
@@ -165,6 +166,50 @@ fn full_name(owner: String, repo: String) -> Result<String, WebError> {
     let name = format!("{owner}/{repo}");
     repository_path(&name).map_err(|_| WebError::NotFound)?;
     Ok(name)
+}
+
+#[derive(Template)]
+#[template(path = "status.html")]
+struct QueueStatus {
+    queued: i64,
+    running: Vec<String>,
+    average: String,
+}
+
+async fn queue_status(State(library): State<Arc<Library>>) -> Result<Html<String>, WebError> {
+    let rows: Vec<(String, String, String)> = sqlx::query_as(
+        "SELECT kind, jobs.full_name, state FROM jobs JOIN repositories USING(full_name)
+         WHERE state IN ('queued', 'running') AND (kind = 'mirror' OR commit_sha = head_sha)
+         ORDER BY kind, id",
+    )
+    .fetch_all(&library.db)
+    .await
+    .map_err(DbError::from)?;
+    let queued = rows
+        .iter()
+        .filter(|(_, _, state)| state == "queued")
+        .count() as i64;
+    let running = rows
+        .into_iter()
+        .filter(|(_, _, state)| state == "running")
+        .map(|(kind, repo, _)| {
+            let action = match kind.as_str() {
+                "index" => "Reading files for",
+                "metadata" => "Writing a description for",
+                _ => "Requesting a refresh for",
+            };
+            format!("{action} {}", library.redact(&repo))
+        })
+        .collect();
+    let average = library.stats().seconds_per_file().map_or_else(
+        || "Waiting for the first index".to_owned(),
+        |seconds| format!("{seconds:.2} seconds"),
+    );
+    render(QueueStatus {
+        queued,
+        running,
+        average,
+    })
 }
 
 struct Row {

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Background work · Lanolin{% endblock %}
+{% block body %}
+<h1>Background work</h1>
+<dl>
+  <dt>Jobs waiting</dt><dd>{{ queued }}</dd>
+  <dt>Current jobs</dt>
+  {% if running.is_empty() %}<dd>Idle</dd>{% endif %}
+  {% for job in running %}<dd>{{ job }}</dd>{% endfor %}
+  <dt>Average time per file</dt><dd>{{ average }}</dd>
+</dl>
+{% endblock %}

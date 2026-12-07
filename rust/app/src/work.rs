@@ -1,7 +1,7 @@
 use std::{
     collections::HashMap,
-    sync::Arc,
-    time::{Duration, SystemTime, UNIX_EPOCH},
+    sync::{Arc, Mutex, MutexGuard, PoisonError},
+    time::{Duration, Instant, SystemTime, UNIX_EPOCH},
 };
 
 use futures_util::{StreamExt, TryStreamExt, stream};
@@ -26,6 +26,42 @@ pub struct Library {
     pub embedding_parallelism: usize,
     pub job_timeout: Duration,
     pub chat_chunks: u32,
+    pub stats: Mutex<Stats>,
+}
+
+#[derive(Default)]
+pub struct Stats {
+    pub index: Option<Progress>,
+    pub average_files: usize,
+    pub total_time: Duration,
+    pub checked_at: HashMap<i64, i64>,
+}
+
+impl Stats {
+    pub fn seconds_per_file(&self) -> Option<f64> {
+        (self.average_files > 0).then(|| self.total_time.as_secs_f64() / self.average_files as f64)
+    }
+}
+
+pub struct Progress {
+    pub name: String,
+    pub sha: String,
+    pub files: usize,
+    pub fetched: usize,
+    pub chunks: usize,
+    pub embedded: usize,
+    pub started: Instant,
+}
+
+impl Progress {
+    pub fn percent(&self) -> usize {
+        if self.files == 0 {
+            return 0;
+        }
+        let read = self.fetched * 20 / self.files;
+        let embed = self.embedded * 79 / self.chunks.max(1);
+        read + embed
+    }
 }
 
 #[derive(Debug, Error)]
@@ -64,6 +100,19 @@ pub fn now() -> i64 {
 }
 
 impl Library {
+    pub fn stats(&self) -> MutexGuard<'_, Stats> {
+        self.stats.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    fn index_progress(&self, job: &Job, change: impl FnOnce(&mut Progress)) {
+        if let Some(progress) = self.stats().index.as_mut()
+            && progress.name == job.full_name
+            && progress.sha == job.commit_sha
+        {
+            change(progress);
+        }
+    }
+
     pub async fn current(&self, name: &str) -> Result<(Repository, Option<String>), WorkError> {
         let repo = self.git.repository(name).await?;
         if repo.full_name != name {
@@ -140,6 +189,7 @@ impl Library {
             .begin_with("BEGIN IMMEDIATE")
             .await
             .map_err(DbError::from)?;
+        let mut checked = Vec::new();
         for (repo, head) in heads {
             match head {
                 Ok(head) => {
@@ -148,12 +198,14 @@ impl Library {
                         &repo,
                         head.as_ref().map(|commit| commit.sha.as_str()),
                     )
-                    .await?
+                    .await?;
+                    checked.push((repo.id, now()));
                 }
                 Err(error) => eprintln!("Repository head check failed: {error}"),
             }
         }
         transaction.commit().await.map_err(DbError::from)?;
+        self.stats().checked_at = checked.into_iter().collect();
         Ok(())
     }
 
@@ -305,6 +357,7 @@ impl Library {
             return Ok(());
         }
         let tree = index_entries(self.git.tree(name, sha).await?, self.max_file_bytes);
+        self.index_progress(job, |progress| progress.files = tree.len());
         let previous = retrieval::previous_index(&self.db, name, model, repo.id).await?;
         let mut previous_hashes = HashMap::new();
         if let Some(previous) = &previous {
@@ -324,6 +377,7 @@ impl Library {
         let mut sources = Vec::new();
         let mut unchanged = Vec::new();
         for entry in tree {
+            self.index_progress(job, |progress| progress.fetched += 1);
             if entry
                 .sha
                 .as_ref()
@@ -358,6 +412,7 @@ impl Library {
                 });
             }
         }
+        self.index_progress(job, |progress| progress.chunks = sources.len());
         let mut sources = sources.into_iter();
         let batches = std::iter::from_fn(|| {
             let batch: Vec<_> = sources.by_ref().take(8).collect();
@@ -371,6 +426,7 @@ impl Library {
                 if embeddings.len() != batch.len() {
                     return Err(WorkError::Ai(AiError::Response));
                 }
+                self.index_progress(job, |progress| progress.embedded += batch.len());
                 Ok(batch
                     .into_iter()
                     .zip(embeddings)
@@ -411,15 +467,53 @@ impl Library {
         let Some(job) = jobs::claim(&self.db, kind, time).await? else {
             return Ok(false);
         };
+        let start = Instant::now();
+        if matches!(kind, Kind::Index) {
+            self.stats().index = Some(Progress {
+                name: job.full_name.clone(),
+                sha: job.commit_sha.clone(),
+                files: 0,
+                fetched: 0,
+                chunks: 0,
+                embedded: 0,
+                started: start,
+            });
+        }
         let result = tokio::time::timeout(self.job_timeout, self.run_job(kind, &job))
             .await
             .unwrap_or(Err(WorkError::Timeout));
-        let outcome = match result {
+        let elapsed = start.elapsed();
+        let outcome = match &result {
             Ok(()) => Outcome::Done,
             Err(error) if error.retry() && job.attempts < 3 => Outcome::Retry,
             Err(_) => Outcome::Failed,
         };
+        let mut files = 0;
+        if matches!(kind, Kind::Index) {
+            let mut stats = self.stats();
+            if let Some(progress) = stats.index.take() {
+                files = progress.files;
+                if result.is_ok() && files != 0 {
+                    stats.average_files += files;
+                    stats.total_time += elapsed;
+                }
+            }
+        }
         jobs::settle(&self.db, &job, outcome, time.max(now())).await?;
+        eprintln!(
+            "Lanolin job kind={} id={} attempt={} outcome={:?} elapsed_ms={} files={} error={}",
+            kind.name(),
+            job.id,
+            job.attempts,
+            outcome,
+            elapsed.as_millis(),
+            files,
+            result
+                .as_ref()
+                .err()
+                .map(|error| error.to_string())
+                .unwrap_or_default(),
+        );
         Ok(true)
     }
 }
