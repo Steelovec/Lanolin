@@ -1,33 +1,50 @@
 # Lanolin
 
-Lanolin is a self-hosted Git home that backs up GitHub repositories and uses AI to describe, tag, and explain projects.
+Lanolin browses Git repositories on Forgejo or Gitea, generates descriptions and tags, and answers questions with file and line citations. It stores generated metadata, jobs, and the search index in its own SQLite database. Existing Forgejo and Gitea Mirror services continue to host and back up the repositories.
 
-- The name comes from lanolin, the natural oil that protects wool.
-- **Status** — Early planning, nothing built yet
-- [Project plan](docs/PLAN.md)
-- **License** — TBD
+## Configure
 
-## Modes
+Install a Rust toolchain with Cargo, rustfmt, and Clippy. The bundled SQLite and sqlite-vec extensions also require a C compiler and linker. Copy `.env.example` to an ignored `.env` and fill in the values below. The server reads its process environment. The example is shell-compatible.
 
-- **Mirror mode.** Gitea Mirror pulls GitHub repositories into Forgejo on a schedule as read-only backup copies.
-- **Hosting mode.** Create repositories, push and pull, work with branches, and open pull requests in your own Forgejo instance. Forgejo provides a web GUI.
+| Variable | Value |
+| --- | --- |
+| `FORGEJO_URL` | Forgejo or Gitea site URL, including any deployment path, without `/api/v1`. |
+| `FORGEJO_TOKEN` | Access token from your Git host. Use permissions to list and read the intended repositories. Explicit mirror sync requires repository write permission. |
+| `LANOLIN_PROVIDER` | `ollama` (default) or `api` for a hosted OpenAI-compatible provider. |
+| `LANOLIN_BASE_URL` | OpenAI-compatible URL, for example `http://127.0.0.1:11434/v1` for local Ollama. Use an HTTPS URL for the hosted provider. |
+| `LANOLIN_MODEL` | Installed chat model for Ollama or model identifier for the hosted provider. |
+| `LANOLIN_EMBEDDING_MODEL` | Installed embedding model. Defaults to `nomic-embed-text` for Ollama and `text-embedding-3-small` for hosted API mode. |
+| `LANOLIN_API_KEY` | Hosted API key. Leave blank for Ollama. |
+| `LANOLIN_ALLOW_PRIVATE_TO_REMOTE` | Defaults to `false`. Set `true` only if you intend to send private repository content to the hosted provider. |
+| `LANOLIN_LISTEN_ADDR` | Defaults to `127.0.0.1:7080`. |
+| `LANOLIN_DB_PATH` | Defaults to `data/lanolin/lanolin.db`. Put this in a private, persistent directory. |
+| `LANOLIN_TIMEOUT_SECONDS` | Defaults to 30. |
+| `LANOLIN_MAX_INPUT_CHARS` | Description prompt character budget. Defaults to 6000. |
 
-## AI features
+Keep credentials in the process environment or private `.env`. Use the default loopback listener or expose it through a private, access-controlled proxy. Any user who can reach the UI can browse repositories accessible to the configured token.
 
-- Generate a one-line description and 3–5 tags (Forgejo topics) per repository. A human reviews the metadata, and the app writes it through the Forgejo API.
-- Group projects and find duplicates, abandoned repositories, and repositories without a README.
-- Ask questions such as “Which repos use PostgreSQL?”
-- In hosting mode, suggest commit messages, write release notes, and summarize diffs.
-- The AI never edits code in mirrored repositories.
+## Run
 
-## AI providers
+From the repository root:
 
-- **Ollama.** Start with a small local 3–4B model. Use Ollama by default for private repositories.
-- **API key.** Recommended for weak servers. This provider sends repository content to a third party.
-- Both providers use one OpenAI-compatible interface. Switch providers in configuration.
+```sh
+set -a
+. ./.env
+set +a
+cargo run --manifest-path rust/app/Cargo.toml -- serve
+```
 
-## Architecture
+Open [the local UI](http://127.0.0.1:7080). Select a repository to queue descriptions and tags or request a pull-mirror sync. Use **Index files for chat** before asking about that commit. The UI shows job status and cites the indexed files. Temporary provider outages are retried automatically. After a new commit, use the actions again to index or generate metadata for it.
 
-- Forgejo, Gitea Mirror, and the Python AI app run as Docker services in a dedicated Ubuntu Server VM on Proxmox, separate from Sheardle.
-- Access Lanolin through Tailscale only. Set Forgejo’s `ROOT_URL` to its Tailscale name.
-- Keep data folder backups on a second disk or offsite, and take Proxmox VM backups.
+`check-provider` and `describe PATH [--private]` also run as standalone commands. `propose` queues local metadata work for a running server to process. The former `apply` workflow that wrote descriptions and topics to Forgejo has been retired.
+
+## Test
+
+```sh
+cd rust/app
+cargo fmt --check
+cargo clippy --all-targets -- -D warnings
+cargo test
+```
+
+Tests use temporary databases and mocked Git host and AI endpoints. See the [port plan and verification history](docs/PLAN.md) and [Forgejo and Gitea Mirror setup](docs/SETUP.md).

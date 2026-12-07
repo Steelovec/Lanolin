@@ -1,8 +1,8 @@
 # Lanolin plan
 
-- Done — Setup and inventory, both deterministic gates, SQLite and mirror tests, and the repository web service with cached metadata and commit-scoped streaming chat.
-- In progress — Finish CLI cutover and replay, then run `app lift`.
-- Next — Verify the lifted app and remove the Python source in its own commit.
+- Done — Setup and inventory, both deterministic gates, SQLite and mirror tests, the web service, and Rust CLI cutover. All 15 CLI cases passed without fallback. Playwright verified indexing and chat with file citations on a mocked repository.
+- In progress — Run `app lift` and verify the lifted app.
+- Next — Remove the Python source in its own commit after verification.
 - Use `( )` for open steps and `(x)` for completed steps.
 
 ## Rust port

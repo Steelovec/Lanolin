@@ -174,15 +174,20 @@ impl OpenAi {
     }
 
     fn prompt(&self, system: &str, data: &str, stream: bool) -> serde_json::Value {
-        json!({
+        let mut messages = Vec::new();
+        if !system.is_empty() {
+            messages.push(json!({"role":"system","content":system}));
+        }
+        messages.push(json!({"role":"user","content":data}));
+        let mut prompt = json!({
             "model": self.config.model,
-            "messages": [
-                {"role":"system","content":system},
-                {"role":"user","content":data}
-            ],
+            "messages": messages,
             "temperature": 0.1,
-            "stream": stream,
-        })
+        });
+        if stream {
+            prompt["stream"] = json!(true);
+        }
+        prompt
     }
 
     async fn complete(&self, system: &str, data: &str) -> Result<String, AiError> {

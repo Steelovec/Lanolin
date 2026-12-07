@@ -5,7 +5,8 @@
     "apply",
     "check-provider",
     "describe",
-    "propose"
+    "propose",
+    "serve"
   ],
   "units": [
     {
@@ -14,7 +15,10 @@
       "path": "../settings-rs",
       "commands": [
         "check-provider",
-        "apply"
+        "apply",
+        "describe",
+        "serve",
+        "lanolin"
       ],
       "switch": "RUST_ANYTHING_UNIT_SETTINGS"
     },

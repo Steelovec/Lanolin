@@ -30,4 +30,5 @@ pub fn command() -> Command {
         )
         .subcommand(Command::new("describe").disable_help_flag(true).arg(rest()))
         .subcommand(Command::new("propose").disable_help_flag(true).arg(rest()))
+        .subcommand(Command::new("serve").disable_help_flag(true).arg(rest()))
 }

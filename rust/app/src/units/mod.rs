@@ -5,6 +5,8 @@ use std::process::ExitCode;
 use clap::ArgMatches;
 
 mod git_host;
+mod legacy;
+mod server;
 mod settings;
 
 /// `RUST_ANYTHING_UNIT_<NAME>=original` sends that unit back to the original.
@@ -14,7 +16,9 @@ fn sent_to_original(unit: &str) -> bool {
 
 pub fn dispatch(command: &str, matches: &ArgMatches) -> Option<ExitCode> {
     match command {
-        "check-provider" | "apply" if !sent_to_original("SETTINGS") => {
+        "check-provider" | "apply" | "describe" | "serve" | "lanolin"
+            if !sent_to_original("SETTINGS") =>
+        {
             Some(settings::run(command, matches))
         }
         "propose" if !sent_to_original("GIT_HOST") => Some(git_host::run(command, matches)),

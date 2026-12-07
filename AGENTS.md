@@ -7,7 +7,7 @@ Lanolin is a self-hosted Git home that backs up GitHub repositories and hosts Gi
 ## Stack
 
 - Forgejo, Gitea Mirror, Docker, and Tailscale.
-- Python for the existing Lanolin AI app. The port uses Rust edition 2024.
+- Rust edition 2024 for the Lanolin application.
 
 ## Rules
 

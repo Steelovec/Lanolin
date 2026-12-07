@@ -9,11 +9,8 @@ use lanolin::{
 };
 use settings_rs::port::{HostConfig, Provider, ProviderConfig};
 
-#[tokio::main]
-pub async fn run() -> Result<()> {
+pub async fn library(git: Gitea, config: ProviderConfig) -> Result<Library> {
     let get = |key: &str| env::var(key).ok();
-    let host = HostConfig::from_lookup(get)?;
-    let config = ProviderConfig::from_lookup(get)?;
     let max_input_chars = config.max_input_chars;
     let embedding_model = get("LANOLIN_EMBEDDING_MODEL").unwrap_or_else(|| {
         match config.provider {
@@ -33,17 +30,25 @@ pub async fn run() -> Result<()> {
         std::fs::create_dir_all(parent)
             .context("could not create the Lanolin database directory")?;
     }
+    Ok(Library {
+        db: db::open(&path).await?,
+        git: Box::new(git),
+        ai: ai::configured(config, embedding_model)?,
+        max_input_chars,
+    })
+}
+
+#[tokio::main]
+pub async fn run() -> Result<()> {
+    let get = |key: &str| env::var(key).ok();
+    let host = HostConfig::from_lookup(get)?;
+    let config = ProviderConfig::from_lookup(get)?;
+    let library = Arc::new(library(Gitea::new(host)?, config).await?);
     let address: SocketAddr = get("LANOLIN_LISTEN_ADDR")
         .as_deref()
         .unwrap_or("127.0.0.1:7080")
         .parse()
         .context("LANOLIN_LISTEN_ADDR must be a socket address")?;
-    let library = Arc::new(Library {
-        db: db::open(&path).await?,
-        git: Box::new(Gitea::new(host)?),
-        ai: ai::configured(config, embedding_model)?,
-        max_input_chars,
-    });
     let listener = tokio::net::TcpListener::bind(address)
         .await
         .context("could not bind Lanolin listener")?;

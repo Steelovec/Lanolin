@@ -1,0 +1,70 @@
+[[waive]]
+adr = "ADR-001"
+date = "2026-12-07"
+reason = "These Python symbols implement the CLI and were never a supported import API. The Rust service and CLI expose the documented operations, and the two deterministic bridges have separate exact gates."
+pattern = "export:app/lanolin/*"
+items = ["export:app/lanolin/cli.py#logger", "export:app/lanolin/cli.py#main", "export:app/lanolin/describe.py#DescribeError", "export:app/lanolin/describe.py#DescriptionResult", "export:app/lanolin/describe.py#DescriptionResult.confidence", "export:app/lanolin/describe.py#FENCE", "export:app/lanolin/describe.py#INSTRUCTIONS", "export:app/lanolin/describe.py#Metadata", "export:app/lanolin/describe.py#Metadata.description", "export:app/lanolin/describe.py#Metadata.model_config", "export:app/lanolin/describe.py#Metadata.tags", "export:app/lanolin/describe.py#RETRY", "export:app/lanolin/describe.py#Tag", "export:app/lanolin/describe.py#describe", "export:app/lanolin/forgejo.py#API_ERRORS", "export:app/lanolin/forgejo.py#Branch", "export:app/lanolin/forgejo.py#Branch.commit", "export:app/lanolin/forgejo.py#BranchCommit", "export:app/lanolin/forgejo.py#BranchCommit.id", "export:app/lanolin/forgejo.py#Forgejo.context", "export:app/lanolin/forgejo.py#Forgejo.repositories", "export:app/lanolin/forgejo.py#Forgejo.repository", "export:app/lanolin/forgejo.py#Forgejo.topics", "export:app/lanolin/forgejo.py#Forgejo.write_description", "export:app/lanolin/forgejo.py#Forgejo.write_topics", "export:app/lanolin/forgejo.py#ForgejoError", "export:app/lanolin/forgejo.py#ForgejoSettings.redact", "export:app/lanolin/forgejo.py#ForgejoSettings.token", "export:app/lanolin/forgejo.py#ForgejoSettings.url", "export:app/lanolin/forgejo.py#LANGUAGE_STATS", "export:app/lanolin/forgejo.py#README_NAMES", "export:app/lanolin/forgejo.py#REPOSITORIES", "export:app/lanolin/forgejo.py#Repository", "export:app/lanolin/forgejo.py#Repository.default_branch", "export:app/lanolin/forgejo.py#Repository.description", "export:app/lanolin/forgejo.py#Repository.empty", "export:app/lanolin/forgejo.py#Repository.full_name", "export:app/lanolin/forgejo.py#Repository.id", "export:app/lanolin/forgejo.py#Repository.model_config", "export:app/lanolin/forgejo.py#Repository.private", "export:app/lanolin/forgejo.py#Topics", "export:app/lanolin/forgejo.py#Topics.topics", "export:app/lanolin/forgejo.py#TreeEntry", "export:app/lanolin/forgejo.py#TreeEntry.mode", "export:app/lanolin/forgejo.py#TreeEntry.path", "export:app/lanolin/forgejo.py#TreeEntry.type", "export:app/lanolin/forgejo.py#TreePage", "export:app/lanolin/forgejo.py#TreePage.tree", "export:app/lanolin/forgejo.py#TreePage.truncated", "export:app/lanolin/project.py#LANGUAGES", "export:app/lanolin/project.py#MANIFESTS", "export:app/lanolin/project.py#ProjectContext", "export:app/lanolin/project.py#ProjectContext.file_tree", "export:app/lanolin/project.py#ProjectContext.languages", "export:app/lanolin/project.py#ProjectContext.readme", "export:app/lanolin/project.py#SKIP_DIRS", "export:app/lanolin/project.py#TEXT_SUFFIXES", "export:app/lanolin/project.py#read_project", "export:app/lanolin/providers.py#Message", "export:app/lanolin/providers.py#Message.content", "export:app/lanolin/providers.py#Message.role", "export:app/lanolin/providers.py#OpenAICompatibleProvider.complete", "export:app/lanolin/providers.py#Provider.complete", "export:app/lanolin/providers.py#ProviderError", "export:app/lanolin/review.py#PAUSE_SECONDS", "export:app/lanolin/review.py#PROPOSALS_PATH", "export:app/lanolin/review.py#Proposal", "export:app/lanolin/review.py#Proposal.model_config", "export:app/lanolin/review.py#Proposal.new", "export:app/lanolin/review.py#Proposal.old_description", "export:app/lanolin/review.py#Proposal.old_topics", "export:app/lanolin/review.py#Proposal.repo", "export:app/lanolin/review.py#Proposal.repo_id", "export:app/lanolin/review.py#ProposalFile", "export:app/lanolin/review.py#ProposalFile.forgejo_url", "export:app/lanolin/review.py#ProposalFile.model_config", "export:app/lanolin/review.py#ProposalFile.proposals", "export:app/lanolin/review.py#add_commands", "export:app/lanolin/review.py#run", "export:app/lanolin/settings.py#ConfigError", "export:app/lanolin/settings.py#Settings.allow_private_to_remote", "export:app/lanolin/settings.py#Settings.api_key", "export:app/lanolin/settings.py#Settings.base_url", "export:app/lanolin/settings.py#Settings.max_input_chars", "export:app/lanolin/settings.py#Settings.model", "export:app/lanolin/settings.py#Settings.provider", "export:app/lanolin/settings.py#Settings.redact", "export:app/lanolin/settings.py#Settings.timeout_seconds"]
+
+[[waive]]
+adr = "ADR-002"
+date = "2026-12-07"
+reason = "The CLI recording covers 15 error cases. The new web and queue workflow is covered by Rust integration tests. The legacy Forgejo metadata-write workflow was explicitly replaced by Lanolin-owned metadata."
+pattern = "command:*, flag:*"
+items = ["command:app/lanolin/cli.py#check-provider", "command:app/lanolin/cli.py#describe", "command:app/lanolin/review.py#apply", "command:app/lanolin/review.py#propose", "flag:app/lanolin/cli.py#describe/--private", "flag:app/lanolin/cli.py#describe/<path>", "flag:app/lanolin/review.py#--dry-run", "flag:app/lanolin/review.py#--limit", "flag:app/lanolin/review.py#--overwrite", "flag:app/lanolin/review.py#apply/--yes", "flag:app/lanolin/review.py#propose/--repo"]
+
+[[waive]]
+adr = "ADR-003"
+date = "2026-12-07"
+reason = "Python-specific exceptions, logging, approval prompts and API mutation failure modes are outside the Rust contract. Rust checks typed failures, privacy enforcement, provider errors, and durable retries with tests."
+pattern = "error:*"
+items = ["error:app/lanolin/__main__.py#(module):raise SystemExit(main())", 'error:app/lanolin/cli.py#main:raise ProviderError("Provider returned an empty completion."', 'error:app/lanolin/describe.py#Metadata.one_line:raise ValueError("Description must be a non-empty single lin', 'error:app/lanolin/describe.py#describe:raise DescribeError( "Refusing to send a private project to ', 'error:app/lanolin/describe.py#describe:raise DescribeError("Provider output contained a protected c', 'error:app/lanolin/describe.py#describe:raise DescribeError("Provider returned invalid description o', 'error:app/lanolin/forgejo.py#Forgejo._json:raise ForgejoError("Forgejo returned an unexpected response.', 'error:app/lanolin/forgejo.py#Forgejo._request:raise ForgejoError("Forgejo request path contained a protect', 'error:app/lanolin/forgejo.py#Forgejo._request:raise ForgejoError(f"Could not complete the Forgejo {method}', 'error:app/lanolin/forgejo.py#Forgejo._request:raise ForgejoError(f"{reason} (HTTP {status}, {method})")', 'error:app/lanolin/forgejo.py#Forgejo.context:raise ForgejoError("Forgejo returned an invalid default-bran', 'error:app/lanolin/forgejo.py#ForgejoSettings.from_env:raise ConfigError("FORGEJO_URL must be a site URL without cr', 'error:app/lanolin/forgejo.py#ForgejoSettings.from_env:raise ConfigError("FORGEJO_URL must be a valid HTTP(S) site ', 'error:app/lanolin/forgejo.py#ForgejoSettings.from_env:raise ConfigError("Set FORGEJO_TOKEN to a Forgejo access tok', 'error:app/lanolin/forgejo.py#decode_repo_page:raise ForgejoError("Forgejo returned an unexpected response.', 'error:app/lanolin/project.py#read_project:raise ValueError("PATH must be a project folder.")', 'error:app/lanolin/providers.py#OpenAICompatibleProvider.complete:raise ProviderError("Provider did not return a text completi', 'error:app/lanolin/providers.py#OpenAICompatibleProvider.complete:raise ProviderError("Provider rate limit reached (HTTP 429).', 'error:app/lanolin/providers.py#OpenAICompatibleProvider.complete:raise ProviderError("Provider rejected the credentials (HTTP', 'error:app/lanolin/providers.py#OpenAICompatibleProvider.complete:raise ProviderError("Provider response could not be read.") ', 'error:app/lanolin/providers.py#OpenAICompatibleProvider.complete:raise ProviderError("Provider returned an invalid chat compl', 'error:app/lanolin/providers.py#OpenAICompatibleProvider.complete:raise ProviderError(f"Provider request failed (HTTP {respons', 'error:app/lanolin/providers.py#OpenAICompatibleProvider.complete:raise ProviderError(f"Provider request {reason} after two at', 'error:app/lanolin/review.py#_apply:raise ValueError("Proposal contained a protected credential.', 'error:app/lanolin/review.py#_apply:raise ValueError("proposals.json is invalid. Run propose aga', 'error:app/lanolin/review.py#_apply:raise ValueError("proposals.json targets a different Forgejo', 'error:app/lanolin/review.py#_positive_int:raise argparse.ArgumentTypeError("limit must be a positive i', 'error:app/lanolin/review.py#_positive_int:raise argparse.ArgumentTypeError("limit must be a positive i~2', 'error:app/lanolin/review.py#_propose:raise DescribeError("Proposal contained a protected credenti', 'error:app/lanolin/review.py#_propose:raise DescribeError("Proposal contained a protected credenti~2', 'error:app/lanolin/settings.py#Settings.from_env:raise ConfigError("LANOLIN_ALLOW_PRIVATE_TO_REMOTE must be t', 'error:app/lanolin/settings.py#Settings.from_env:raise ConfigError("LANOLIN_API_KEY is required for the hoste', 'error:app/lanolin/settings.py#Settings.from_env:raise ConfigError("LANOLIN_API_KEY must be empty for Ollama.', 'error:app/lanolin/settings.py#Settings.from_env:raise ConfigError("LANOLIN_API_KEY must contain only printab', 'error:app/lanolin/settings.py#Settings.from_env:raise ConfigError("LANOLIN_BASE_URL must be a valid HTTP(S) ', 'error:app/lanolin/settings.py#Settings.from_env:raise ConfigError("LANOLIN_BASE_URL must be an HTTP(S) URL w', 'error:app/lanolin/settings.py#Settings.from_env:raise ConfigError("LANOLIN_BASE_URL must use HTTPS for the h', 'error:app/lanolin/settings.py#Settings.from_env:raise ConfigError("LANOLIN_MAX_INPUT_CHARS must be a positiv', 'error:app/lanolin/settings.py#Settings.from_env:raise ConfigError("LANOLIN_MODEL must name a model with prin', 'error:app/lanolin/settings.py#Settings.from_env:raise ConfigError("LANOLIN_PROVIDER must be ollama or api.")', 'error:app/lanolin/settings.py#Settings.from_env:raise ConfigError("LANOLIN_TIMEOUT_SECONDS must be a positiv', "error:app/lanolin/settings.py#Settings.from_env:raise ValueError", "error:app/lanolin/settings.py#Settings.from_env:raise ValueError~2", "error:app/port_cli.py#(module):raise SystemExit(main())"]
+
+[[attest]]
+adr = "ADR-004"
+date = "2026-12-07"
+family = "command"
+reason = "Reviewed all Python modules and 41 Python tests. The original interface is the four-command CLI documented in the plan; its environment is explicitly inventoried and the Rust replacement has a loopback web service with no Python runtime."
+state = "partial"
+obligations = 4
+unlisted = 5
+fingerprint = "2ae0424506f4d36e"
+
+[[attest]]
+adr = "ADR-004"
+date = "2026-12-07"
+family = "flag"
+reason = "Reviewed all Python modules and 41 Python tests. The original interface is the four-command CLI documented in the plan; its environment is explicitly inventoried and the Rust replacement has a loopback web service with no Python runtime."
+state = "partial"
+obligations = 7
+unlisted = 6
+fingerprint = "c03256a59e260bd2"
+
+[[attest]]
+adr = "ADR-004"
+date = "2026-12-07"
+family = "route"
+reason = "Reviewed all Python modules and 41 Python tests. The original interface is the four-command CLI documented in the plan; its environment is explicitly inventoried and the Rust replacement has a loopback web service with no Python runtime."
+state = "none-found"
+obligations = 0
+unlisted = 0
+fingerprint = "900c51fe3fcf9110"
+
+[[attest]]
+adr = "ADR-004"
+date = "2026-12-07"
+family = "env"
+reason = "Reviewed all Python modules and 41 Python tests. The original interface is the four-command CLI documented in the plan; its environment is explicitly inventoried and the Rust replacement has a loopback web service with no Python runtime."
+state = "unknown"
+obligations = 0
+unlisted = 2
+fingerprint = "f16fc17b3629cdd4"
+
+[[attest]]
+adr = "ADR-004"
+date = "2026-12-07"
+family = "error-path"
+reason = "Reviewed all Python modules and 41 Python tests. The original interface is the four-command CLI documented in the plan; its environment is explicitly inventoried and the Rust replacement has a loopback web service with no Python runtime."
+state = "partial"
+obligations = 45
+unlisted = 0
+fingerprint = "df28caa21401b94b"
