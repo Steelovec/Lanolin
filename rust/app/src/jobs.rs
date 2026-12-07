@@ -56,7 +56,9 @@ pub async fn claim(pool: &SqlitePool, kind: Kind, now: i64) -> Result<Option<Job
         "UPDATE jobs SET state = 'running', attempts = attempts + 1, lease_until = ?
          WHERE id = (SELECT id FROM jobs WHERE kind = ? AND
            ((state = 'queued' AND available_at <= ?) OR (state = 'running' AND lease_until <= ?))
-           ORDER BY available_at, id LIMIT 1)
+           AND (kind = 'mirror' OR commit_sha =
+             (SELECT head_sha FROM repositories WHERE repositories.full_name = jobs.full_name))
+           ORDER BY CASE WHEN kind = 'mirror' THEN id ELSE -id END LIMIT 1)
          RETURNING id, full_name, commit_sha, attempts,
            (SELECT host_id FROM repositories WHERE repositories.full_name = jobs.full_name) AS host_id",
     )

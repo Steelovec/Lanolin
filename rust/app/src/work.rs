@@ -3,6 +3,7 @@ use std::{
     time::{Duration, SystemTime, UNIX_EPOCH},
 };
 
+use futures_util::{StreamExt, stream};
 use sqlx::SqlitePool;
 use thiserror::Error;
 
@@ -10,7 +11,7 @@ use crate::{
     ai::{self, Ai, AiError, Metadata},
     db::{self, DbError},
     git::{GitHost, Repository},
-    gitea::{Entry, HostError},
+    gitea::{Commit, Entry, HostError},
     jobs::{self, Job, Kind, Outcome},
     retrieval::{self, Source, VectorChunk},
 };
@@ -20,6 +21,7 @@ pub struct Library {
     pub git: Box<dyn GitHost>,
     pub ai: Box<dyn Ai>,
     pub max_input_chars: usize,
+    pub max_file_bytes: usize,
 }
 
 #[derive(Debug, Error)]
@@ -63,17 +65,92 @@ impl Library {
         if repo.full_name != name {
             return Err(WorkError::Identity);
         }
-        let sha = if repo.empty {
-            None
-        } else {
-            self.git
-                .commits(name, &repo.default_branch)
-                .await?
-                .into_iter()
-                .next()
-                .map(|commit| commit.sha)
-        };
-        Ok((repo, sha))
+        let head = self.head(&repo).await?;
+        Ok((repo, head.map(|commit| commit.sha)))
+    }
+
+    async fn head(&self, repo: &Repository) -> Result<Option<Commit>, WorkError> {
+        if repo.empty {
+            return Ok(None);
+        }
+        Ok(self
+            .git
+            .commits(&repo.full_name, &repo.default_branch)
+            .await?
+            .into_iter()
+            .next())
+    }
+
+    async fn observe(
+        &self,
+        connection: &mut sqlx::SqliteConnection,
+        repo: &Repository,
+        sha: Option<&str>,
+    ) -> Result<(), WorkError> {
+        db::record_repository(connection, &repo.full_name, repo.id, sha).await?;
+        if let Some(sha) = sha
+            && self.ai.check_privacy(repo.private).is_ok()
+        {
+            sqlx::query(
+                "INSERT INTO jobs(full_name, commit_sha, kind, available_at)
+                 SELECT full_name, head_sha, 'metadata', ? FROM repositories
+                 WHERE full_name = ? AND host_id = ? AND head_sha = ?
+                 UNION ALL
+                 SELECT full_name, head_sha, 'index', ? FROM repositories
+                 WHERE full_name = ? AND host_id = ? AND head_sha = ? AND NOT EXISTS (
+                     SELECT 1 FROM indexed_commits WHERE full_name = ? AND commit_sha = ? AND model = ?
+                 )
+                 ON CONFLICT(full_name, commit_sha, kind) DO UPDATE SET
+                    state = 'queued', attempts = 0, available_at = excluded.available_at
+                 WHERE jobs.kind = 'index' AND jobs.state = 'done'",
+            )
+            .bind(now()).bind(&repo.full_name).bind(repo.id).bind(sha)
+            .bind(now()).bind(&repo.full_name).bind(repo.id).bind(sha)
+            .bind(&repo.full_name).bind(sha).bind(self.ai.embedding_model())
+            .execute(&mut *connection).await.map_err(DbError::from)?;
+        }
+        Ok(())
+    }
+
+    pub async fn discover(&self) -> Result<(), WorkError> {
+        let repos = self.git.list_repos().await?;
+        let mut heads: Vec<_> = stream::iter(repos)
+            .map(|repo| async move {
+                let head = self.head(&repo).await;
+                (repo, head)
+            })
+            .buffer_unordered(6)
+            .collect()
+            .await;
+        heads.sort_by(|(_, a), (_, b)| {
+            fn date(head: &Result<Option<Commit>, WorkError>) -> &str {
+                head.as_ref()
+                    .ok()
+                    .and_then(Option::as_ref)
+                    .map_or("", Commit::date)
+            }
+            date(a).cmp(date(b))
+        });
+        let mut transaction = self
+            .db
+            .begin_with("BEGIN IMMEDIATE")
+            .await
+            .map_err(DbError::from)?;
+        for (repo, head) in heads {
+            match head {
+                Ok(head) => {
+                    self.observe(
+                        &mut transaction,
+                        &repo,
+                        head.as_ref().map(|commit| commit.sha.as_str()),
+                    )
+                    .await?
+                }
+                Err(error) => eprintln!("Repository head check failed: {error}"),
+            }
+        }
+        transaction.commit().await.map_err(DbError::from)?;
+        Ok(())
     }
 
     pub fn redact(&self, value: &str) -> String {
@@ -164,7 +241,7 @@ impl Library {
             return Ok(());
         }
         let mut tree = self.git.tree(name, sha).await?;
-        tree.retain(supported);
+        tree.retain(|entry| supported(entry, self.max_file_bytes));
         tree.sort_by(|left, right| left.path.cmp(&right.path));
         let readme = if let Some(entry) = tree.iter().find(|entry| is_readme(&entry.path)) {
             String::from_utf8_lossy(&self.git.file(name, sha, &entry.path).await?).into_owned()
@@ -213,17 +290,20 @@ impl Library {
             return Ok(());
         }
         let mut tree = self.git.tree(name, sha).await?;
-        tree.retain(supported);
+        tree.retain(|entry| supported(entry, self.max_file_bytes));
         tree.sort_by(|left, right| {
             (!is_readme(&left.path), &left.path).cmp(&(!is_readme(&right.path), &right.path))
         });
         let mut chunks = Vec::new();
         for entry in tree.into_iter().take(40) {
             let raw = self.git.file(name, sha, &entry.path).await?;
+            if raw.len() > self.max_file_bytes {
+                continue;
+            }
             let Ok(text) = std::str::from_utf8(&raw) else {
                 continue;
             };
-            if text.contains('\0') {
+            if !indexable_text(text) {
                 continue;
             }
             let text = self.redact(text);
@@ -282,8 +362,17 @@ impl Library {
     }
 }
 
-pub fn workers(library: Arc<Library>) -> [tokio::task::JoinHandle<()>; 3] {
-    [Kind::Mirror, Kind::Metadata, Kind::Index].map(|kind| {
+pub fn workers(library: Arc<Library>) -> [tokio::task::JoinHandle<()>; 4] {
+    let discovery = library.clone();
+    let discovery = tokio::spawn(async move {
+        loop {
+            if let Err(error) = discovery.discover().await {
+                eprintln!("Repository discovery failed: {error}");
+            }
+            tokio::time::sleep(Duration::from_secs(30)).await;
+        }
+    });
+    let [mirror, metadata, index] = [Kind::Mirror, Kind::Metadata, Kind::Index].map(|kind| {
         let library = library.clone();
         tokio::spawn(async move {
             loop {
@@ -295,7 +384,8 @@ pub fn workers(library: Arc<Library>) -> [tokio::task::JoinHandle<()>; 3] {
                 tokio::time::sleep(Duration::from_millis(700)).await;
             }
         })
-    })
+    });
+    [discovery, mirror, metadata, index]
 }
 
 fn is_readme(path: &str) -> bool {
@@ -305,16 +395,46 @@ fn is_readme(path: &str) -> bool {
     )
 }
 
-fn supported(entry: &Entry) -> bool {
+fn indexable_text(text: &str) -> bool {
+    !text
+        .bytes()
+        .any(|byte| byte.is_ascii_control() && !matches!(byte, b'\t' | b'\r' | b'\n' | 12))
+        && !text.lines().take(5).any(|line| {
+            let line = line.to_ascii_lowercase();
+            [
+                "@generated",
+                "do not edit",
+                "automatically generated",
+                "auto-generated",
+            ]
+            .iter()
+            .any(|marker| line.contains(marker))
+        })
+}
+
+fn supported(entry: &Entry, max_bytes: usize) -> bool {
     entry.kind == "blob"
+        && entry.size.is_none_or(|size| size <= max_bytes)
         && matches!(entry.mode.as_str(), "100644" | "100755")
         && entry.path.split('/').all(|segment| {
             let lower = segment.to_ascii_lowercase();
             !lower.is_empty()
                 && !lower.starts_with('.')
+                && !lower.ends_with(".lock")
+                && !lower.contains(".min.")
+                && !lower.contains(".generated.")
                 && !matches!(
                     lower.as_str(),
-                    "vendor"
+                    "package-lock.json"
+                        | "npm-shrinkwrap.json"
+                        | "pnpm-lock.yaml"
+                        | "vendor"
+                        | "vendors"
+                        | "third_party"
+                        | "third-party"
+                        | "generated"
+                        | "gen"
+                        | "coverage"
                         | "node_modules"
                         | "target"
                         | "build"

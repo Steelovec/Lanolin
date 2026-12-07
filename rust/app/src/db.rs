@@ -60,10 +60,21 @@ pub async fn set_repository(
     head_sha: Option<&str>,
 ) -> Result<(), DbError> {
     let mut transaction = pool.begin().await?;
+    record_repository(&mut transaction, full_name, host_id, head_sha).await?;
+    transaction.commit().await?;
+    Ok(())
+}
+
+pub(crate) async fn record_repository(
+    connection: &mut sqlx::SqliteConnection,
+    full_name: &str,
+    host_id: i64,
+    head_sha: Option<&str>,
+) -> Result<(), DbError> {
     sqlx::query("DELETE FROM repositories WHERE full_name = ? AND host_id <> ?")
         .bind(full_name)
         .bind(host_id)
-        .execute(&mut *transaction)
+        .execute(&mut *connection)
         .await?;
     sqlx::query(
         "INSERT INTO repositories (full_name, host_id, head_sha) VALUES (?, ?, ?)
@@ -72,9 +83,8 @@ pub async fn set_repository(
     .bind(full_name)
     .bind(host_id)
     .bind(head_sha)
-    .execute(&mut *transaction)
+    .execute(&mut *connection)
     .await?;
-    transaction.commit().await?;
     Ok(())
 }
 

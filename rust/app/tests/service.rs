@@ -146,6 +146,7 @@ async fn repository_actions_cache_metadata_and_stream_commit_scoped_citations() 
         ),
         ai: ai::configured(settings, "fixture-embedding".into()).unwrap(),
         max_input_chars: 6000,
+        max_file_bytes: 128 * 1024,
     });
     let app = web::router(library.clone());
 
@@ -162,14 +163,11 @@ async fn repository_actions_cache_metadata_and_stream_commit_scoped_citations() 
         StatusCode::CONFLICT
     );
 
-    for name in ["metadata", "index", "mirror"] {
-        assert_eq!(
-            hit(&app, "POST", &format!("/repos/me/project/{name}"), "")
-                .await
-                .0,
-            StatusCode::ACCEPTED
-        );
-    }
+    library.discover().await.unwrap();
+    assert_eq!(
+        hit(&app, "POST", "/repos/me/project/mirror", "").await.0,
+        StatusCode::ACCEPTED
+    );
     assert!(library.process_one(Kind::Metadata, now()).await.unwrap());
     assert!(
         library

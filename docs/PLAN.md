@@ -1,9 +1,24 @@
 # Lanolin plan
 
 - Done — Setup, inventory, both deterministic gates, SQLite and mirror tests, the web service, CLI cutover, and Python removal. The lifted app passed all 15 CLI cases with Python hidden. Playwright verified indexing and chat with file citations on a mocked repository.
-- In progress — None.
+- In progress — Speed and repository UI on `rust-port`.
 - Next — Configure the deployed Git host and AI endpoints for live use.
 - Use `( )` for open steps and `(x)` for completed steps.
+
+## Speed and repository UI
+
+- (x) Automatically prepare repositories and filter index inputs.
+- ( ) Reuse embeddings for unchanged files.
+- ( ) Batch and parallelize embeddings with bounded retries.
+- ( ) Generate metadata with a short, no-thinking prompt.
+- ( ) Bound chat context and stream answers.
+- ( ) Report job timings and queue status.
+- ( ) Show searchable repository cards.
+- ( ) Put chat first on the repository page.
+- ( ) Offer one manual refresh action.
+- ( ) Show chat progress, controls, and linked citations.
+- ( ) Explain errors and recovery steps.
+- ( ) Polish the responsive UI and update the runbook.
 
 ## Rust port
 

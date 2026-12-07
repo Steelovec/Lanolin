@@ -47,11 +47,33 @@ pub struct Entry {
     pub mode: String,
     #[serde(rename = "type")]
     pub kind: String,
+    pub size: Option<usize>,
 }
 
 #[derive(Clone, Debug, Deserialize)]
 pub struct Commit {
     pub sha: String,
+    commit: Option<CommitDetails>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+struct CommitDetails {
+    committer: Option<Committer>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+struct Committer {
+    date: Option<String>,
+}
+
+impl Commit {
+    pub fn date(&self) -> &str {
+        self.commit
+            .as_ref()
+            .and_then(|commit| commit.committer.as_ref())
+            .and_then(|committer| committer.date.as_deref())
+            .unwrap_or_default()
+    }
 }
 
 #[derive(Deserialize)]
@@ -204,7 +226,7 @@ impl Gitea {
     pub async fn commits(&self, repo: &str, branch: &str) -> Result<Vec<Commit>, HostError> {
         let path = format!("{}/commits", repository_path(repo)?);
         let bytes = self
-            .body(&path, &[("sha", branch), ("limit", "50"), ("page", "1")])
+            .body(&path, &[("sha", branch), ("limit", "1"), ("page", "1")])
             .await?;
         let commits: Vec<Commit> =
             serde_json::from_slice(&bytes).map_err(|_| HostError::Response)?;

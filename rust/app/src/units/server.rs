@@ -30,11 +30,13 @@ pub async fn library(git: Gitea, config: ProviderConfig) -> Result<Library> {
         std::fs::create_dir_all(parent)
             .context("could not create the Lanolin database directory")?;
     }
+    let max_file_bytes = positive_env("LANOLIN_MAX_FILE_BYTES", 128 * 1024, 1024 * 1024)?;
     Ok(Library {
         db: db::open(&path).await?,
         git: Box::new(git),
         ai: ai::configured(config, embedding_model)?,
         max_input_chars,
+        max_file_bytes,
     })
 }
 
@@ -59,4 +61,16 @@ pub async fn run() -> Result<()> {
         task.abort();
     }
     result.context("Lanolin server failed")
+}
+
+fn positive_env(key: &str, default: usize, max: usize) -> Result<usize> {
+    match env::var(key) {
+        Ok(value) => value
+            .parse::<usize>()
+            .ok()
+            .filter(|value| (1..=max).contains(value))
+            .with_context(|| format!("{key} must be between 1 and {max}")),
+        Err(env::VarError::NotPresent) => Ok(default),
+        Err(_) => bail!("{key} must be a positive integer"),
+    }
 }
