@@ -16,7 +16,7 @@
 - (x) Show searchable repository cards.
 - (x) Put chat first on the repository page.
 - (x) Offer one manual refresh action.
-- ( ) Show chat progress, controls, and linked citations.
+- (x) Show chat progress, controls, and linked citations.
 - ( ) Explain errors and recovery steps.
 - ( ) Polish the responsive UI and update the runbook.
 

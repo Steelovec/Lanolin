@@ -1,0 +1,6 @@
+<div id="preparation" data-ready="{{ preparation.ready }}">
+  <p>{{ preparation.message }}</p>
+  {% if !preparation.ready && preparation.tone == "preparing" %}
+  <progress max="100" value="{{ preparation.percent }}" aria-label="Repository preparation"></progress>
+  {% endif %}
+</div>

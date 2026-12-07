@@ -200,13 +200,10 @@ async fn repository_actions_cache_metadata_and_stream_commit_scoped_citations() 
     .await;
     assert_eq!(status, StatusCode::OK);
     assert!(file.contains("id=\"L1\"") && file.contains("Uses SQLite"));
-    assert_eq!(
-        hit(&app, "POST", "/repos/me/project/chat", "question=How")
-            .await
-            .0,
-        StatusCode::CONFLICT
-    );
-
+    assert!(page.contains("<progress") && page.contains("disabled"));
+    let (status, notice) = hit(&app, "POST", "/repos/me/project/chat", "question=How").await;
+    assert_eq!(status, StatusCode::OK);
+    assert!(notice.contains("Preparing this repo"));
     library.discover().await.unwrap();
     assert_eq!(
         hit(&app, "POST", "/repos/me/project/refresh", "").await.0,
@@ -255,7 +252,7 @@ async fn repository_actions_cache_metadata_and_stream_commit_scoped_citations() 
     )
     .await;
     assert_eq!(status, StatusCode::OK);
-    assert!(answer.contains("event: sources") && answer.contains("README.md"));
+    assert!(answer.contains("event: sources") && answer.contains("README.md#L1"));
     assert!(answer.contains("event: text") && answer.contains("Uses SQLite"));
     assert!(answer.contains("event: done"));
     assert!(answer.contains("[redacted]") && !answer.contains("fixture-"));

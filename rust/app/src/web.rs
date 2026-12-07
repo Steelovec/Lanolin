@@ -134,10 +134,6 @@ enum WebError {
     NotFound,
     #[error("enter a question between 1 and 2,000 characters")]
     Question,
-    #[error("index this commit before asking a question")]
-    Index,
-    #[error("no indexed files matched this repository and commit")]
-    NoSources,
     #[error("could not render the page")]
     Template(#[from] askama::Error),
 }
@@ -150,9 +146,7 @@ impl IntoResponse for WebError {
                 HostError::Status(StatusCode::NOT_FOUND) | HostError::Protocol(_),
             ))
             | Self::NotFound => StatusCode::NOT_FOUND,
-            Self::Work(WorkError::Empty | WorkError::Identity) | Self::Index | Self::NoSources => {
-                StatusCode::CONFLICT
-            }
+            Self::Work(WorkError::Empty | WorkError::Identity) => StatusCode::CONFLICT,
             Self::Question => StatusCode::BAD_REQUEST,
             Self::Work(WorkError::Ai(AiError::Private)) | Self::Ai(AiError::Private) => {
                 StatusCode::FORBIDDEN
@@ -491,7 +485,7 @@ async fn list(
 struct Repo {
     name: String,
     url: String,
-    sha: String,
+    preparation: Readiness,
     description: String,
     tags: Vec<String>,
 }
@@ -526,7 +520,7 @@ async fn repo(
     render(Repo {
         url: repository_path(&name).map_err(|_| WebError::NotFound)?,
         name: library.redact(&name),
-        sha,
+        preparation: readiness(&library, &repo, &cached),
         description,
         tags,
     })
@@ -683,6 +677,7 @@ struct Question {
 
 #[derive(Serialize)]
 struct Citation<'a> {
+    url: String,
     path: &'a str,
     line_start: i64,
     line_end: i64,
@@ -699,12 +694,13 @@ async fn chat(
         return Err(WebError::Question);
     }
     let (repo, sha) = library.current(&name).await?;
-    let sha = sha.ok_or(WorkError::Empty)?;
-    library.ai.check_privacy(repo.private)?;
-    let model = library.ai.embedding_model();
-    if !retrieval::indexed(&library.db, &name, &sha, model, repo.id).await? {
-        return Err(WebError::Index);
+    let sha = sha.unwrap_or_default();
+    let cached = cached_repo(&library, &repo, Some(&sha)).await?;
+    let preparation = readiness(&library, &repo, &cached);
+    if !preparation.ready {
+        return chat_notice(&preparation.message);
     }
+    let model = library.ai.embedding_model();
     let question = library.redact(question);
     let embedding = library.ai.embed(&question).await?;
     let mut sources = retrieval::nearest(
@@ -721,15 +717,24 @@ async fn chat(
         source.content = source.content.chars().take(700).collect();
     }
     if sources.is_empty() {
-        return Err(WebError::NoSources);
+        return chat_notice(
+            "No relevant files were found. Try a more specific question or refresh the repo.",
+        );
     }
     library.verify_identity(&name, repo.id).await?;
     let citations: Vec<_> = sources
         .iter()
-        .map(|source| Citation {
-            path: &source.path,
-            line_start: source.line_start,
-            line_end: source.line_end,
+        .filter_map(|source| {
+            if source.path.contains("[redacted]") || library.redact(&source.path) != source.path {
+                return None;
+            }
+            let url = file_url(&name, &sha, &source.path)?;
+            Some(Citation {
+                url: format!("{url}#L{}", source.line_start),
+                path: &source.path,
+                line_start: source.line_start,
+                line_end: source.line_end,
+            })
         })
         .collect();
     let data =
@@ -752,6 +757,14 @@ async fn chat(
     Ok(Sse::new(stream)
         .keep_alive(KeepAlive::default())
         .into_response())
+}
+
+fn chat_notice(message: &str) -> Result<Response, WebError> {
+    let notice = Event::default()
+        .event("failure")
+        .json_data(message)
+        .map_err(|_| AiError::Response)?;
+    Ok(Sse::new(stream::once(async { Ok::<_, Infallible>(notice) })).into_response())
 }
 
 type AnswerState = (Result<TextStream, AiError>, String, Arc<Library>);

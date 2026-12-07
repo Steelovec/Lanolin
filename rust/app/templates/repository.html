@@ -22,21 +22,24 @@
 </header>
 <section class="chat">
   <h2>Ask about this repo</h2>
-  <div id="actions" hx-get="{{ url }}/status" hx-trigger="load, every 4s">
-    <p>Checking whether this repo is ready for questions…</p>
+  <div id="actions" hx-get="{{ url }}/status" hx-trigger="every 4s">
+    {% include "prep.html" %}
   </div>
-  {% if sha.is_empty() %}
-  <p>Chat becomes available once the repository has a commit.</p>
-  {% else %}
   <form id="chat" action="{{ url }}/chat" method="post">
-    <label for="question">Question</label>
-    <textarea id="question" name="question" maxlength="2000" rows="4" required></textarea>
-    <button type="submit">Ask</button>
+    <fieldset id="chat-input"{% if !preparation.ready %} disabled{% endif %} aria-describedby="preparation">
+      <label for="question">Question</label>
+      <textarea id="question" name="question" maxlength="2000" rows="4" placeholder="How does this project work?" required></textarea>
+      <div class="examples" aria-label="Example questions">
+        <button type="button" class="chip">What does this project do?</button>
+        <button type="button" class="chip">Where should I start reading?</button>
+        <button type="button" class="chip">How do I run it?</button>
+      </div>
+      <button type="submit" class="primary">Ask</button>
+    </fieldset>
+    <button id="stop" type="button" hidden>Stop</button>
   </form>
   <p id="chat-status" role="status"></p>
-  <div id="answer" class="answer" aria-live="polite"></div>
-  <ol id="sources" aria-label="File citations"></ol>
-  {% endif %}
+  <section id="turns" aria-label="Conversation"></section>
 </section>
 <details class="repo-files">
   <summary hx-get="{{ url }}/files" hx-trigger="click once" hx-target="#repo-files">Files and README</summary>

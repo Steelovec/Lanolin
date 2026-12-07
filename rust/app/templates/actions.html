@@ -1,4 +1,4 @@
-<p>{{ preparation.message }}</p>
+{% include "prep.html" %}
 <div id="repo-summary" hx-swap-oob="true">
   {% if !description.is_empty() %}<p class="description">{{ description }}</p>{% endif %}
   {% if !tags.is_empty() %}
