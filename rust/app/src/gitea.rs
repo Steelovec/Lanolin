@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use git_host_rs::port::{ProtocolError, Repository, repositories, repository_path};
+use git_host_rs::port::{ProtocolError, repository_path};
 use reqwest::{Client, Method, Response, StatusCode, Url, header::HeaderValue, redirect::Policy};
 use serde::Deserialize;
 use settings_rs::port::HostConfig;
@@ -39,6 +39,23 @@ pub struct Gitea {
     base: String,
     authorization: HeaderValue,
     token: String,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+pub struct Repository {
+    #[serde(flatten)]
+    base: git_host_rs::port::Repository,
+    #[serde(default)]
+    pub mirror: bool,
+    pub mirror_updated: Option<String>,
+}
+
+impl std::ops::Deref for Repository {
+    type Target = git_host_rs::port::Repository;
+
+    fn deref(&self) -> &Self::Target {
+        &self.base
+    }
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -165,7 +182,9 @@ impl Gitea {
                     ],
                 )
                 .await?;
-            let repos = repositories(&bytes)?;
+            let repos: Option<Vec<Repository>> =
+                serde_json::from_slice(&bytes).map_err(|_| ProtocolError::Response)?;
+            let repos = repos.unwrap_or_default();
             let empty = repos.is_empty();
             result.extend(repos);
             if empty {

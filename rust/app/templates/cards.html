@@ -1,0 +1,30 @@
+{% if empty_catalog %}
+<section class="empty">
+  <h2>No repositories yet</h2>
+  <p>Create or mirror a repository on your Git host. Give the Lanolin token read access, then reload this page.</p>
+</section>
+{% else if rows.is_empty() %}
+<section class="empty">
+  <h2>No repositories match</h2>
+  <p>Try a shorter search or <a href="/">clear the filters</a>.</p>
+</section>
+{% else %}
+<ul class="repositories">
+  {% for row in rows %}
+  <li class="repo-card">
+    <div class="card-title">
+      <h2><a class="repo-name" href="{{ row.url }}">{{ row.name }}</a></h2>
+      <span class="badge {{ row.preparation.tone }}">{{ row.preparation.badge }}</span>
+    </div>
+    {% if !row.description.is_empty() %}<p>{{ row.description }}</p>{% endif %}
+    <ul class="tags" aria-label="Tags">
+      {% for tag in row.tags %}<li>{{ tag }}</li>{% endfor %}
+    </ul>
+    {% if !row.preparation.ready && row.preparation.tone == "preparing" %}
+    <progress max="100" value="{{ row.preparation.percent }}" aria-label="{{ row.preparation.message }}"></progress>
+    {% endif %}
+    <p class="sync-time">{{ row.sync_date }}</p>
+  </li>
+  {% endfor %}
+</ul>
+{% endif %}

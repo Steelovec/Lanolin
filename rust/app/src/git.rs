@@ -1,5 +1,5 @@
+pub use crate::gitea::Repository;
 use async_trait::async_trait;
-pub use git_host_rs::port::Repository;
 
 use crate::gitea::{Commit, Entry, Gitea, HostError};
 

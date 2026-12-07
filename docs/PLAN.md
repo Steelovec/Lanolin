@@ -13,7 +13,7 @@
 - (x) Generate metadata with a short, no-thinking prompt.
 - (x) Bound chat context and stream answers.
 - (x) Report job timings and queue status.
-- ( ) Show searchable repository cards.
+- (x) Show searchable repository cards.
 - ( ) Put chat first on the repository page.
 - ( ) Offer one manual refresh action.
 - ( ) Show chat progress, controls, and linked citations.

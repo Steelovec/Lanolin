@@ -1,9 +1,13 @@
-use std::{convert::Infallible, sync::Arc};
+use std::{
+    collections::{BTreeSet, HashMap},
+    convert::Infallible,
+    sync::Arc,
+};
 
 use askama::Template;
 use axum::{
     Form, Router,
-    extract::{DefaultBodyLimit, Path, State},
+    extract::{DefaultBodyLimit, Path, Query, State},
     http::{HeaderMap, StatusCode, header},
     middleware::{self, Next},
     response::{
@@ -20,10 +24,10 @@ use thiserror::Error;
 use crate::{
     ai::{AiError, TextStream},
     db::DbError,
-    gitea::HostError,
+    gitea::{HostError, Repository},
     jobs::Kind,
     retrieval,
-    work::{Library, WorkError},
+    work::{Library, WorkError, now},
 };
 
 pub fn router(state: Arc<Library>) -> Router {
@@ -212,35 +216,270 @@ async fn queue_status(State(library): State<Arc<Library>>) -> Result<Html<String
     })
 }
 
+#[derive(Default, sqlx::FromRow)]
+struct CachedRepo {
+    full_name: String,
+    host_id: i64,
+    sha: Option<String>,
+    description: Option<String>,
+    tags_json: Option<String>,
+    indexed: bool,
+    has_files: bool,
+    index_state: Option<String>,
+    metadata_state: Option<String>,
+}
+
+const CATALOG: &str =
+    "SELECT repositories.full_name, host_id, head_sha AS sha, description, tags_json,
+       EXISTS (SELECT 1 FROM indexed_commits WHERE full_name = repositories.full_name
+           AND commit_sha = head_sha AND model = ?1) AS indexed,
+       EXISTS (SELECT 1 FROM chunks WHERE full_name = repositories.full_name
+           AND commit_sha = head_sha AND model = ?1) AS has_files,
+       idx.state AS index_state, meta.state AS metadata_state
+     FROM repositories LEFT JOIN metadata ON metadata.full_name = repositories.full_name
+          AND metadata.commit_sha = head_sha
+     LEFT JOIN jobs AS idx ON idx.full_name = repositories.full_name
+          AND idx.commit_sha = head_sha AND idx.kind = 'index'
+     LEFT JOIN jobs AS meta ON meta.full_name = repositories.full_name
+          AND meta.commit_sha = head_sha AND meta.kind = 'metadata'";
+
+struct Readiness {
+    ready: bool,
+    percent: usize,
+    tone: &'static str,
+    badge: String,
+    message: String,
+}
+
+fn readiness(library: &Library, repo: &Repository, cached: &CachedRepo) -> Readiness {
+    let ready =
+        cached.indexed && cached.has_files && library.ai.check_privacy(repo.private).is_ok();
+    let mut percent = 0;
+    let (tone, badge, message) = if repo.empty {
+        (
+            "attention",
+            "Needs attention".to_owned(),
+            "Push a commit to the default branch to start preparation.".to_owned(),
+        )
+    } else if library.ai.check_privacy(repo.private).is_err() {
+        (
+            "attention",
+            "Needs attention".to_owned(),
+            "This private repo needs a local AI model. Switch Lanolin to Ollama to ask questions."
+                .to_owned(),
+        )
+    } else if cached.index_state.as_deref() == Some("failed") && !ready {
+        (
+            "attention",
+            "Needs attention".to_owned(),
+            "Preparation stopped. Check that the AI model is running, then choose Refresh now."
+                .to_owned(),
+        )
+    } else if cached.indexed && !cached.has_files {
+        (
+            "attention",
+            "Needs attention".to_owned(),
+            "This revision has no readable files for questions.".to_owned(),
+        )
+    } else if ready && cached.metadata_state.as_deref() == Some("failed") {
+        (
+            "attention",
+            "Needs attention".to_owned(),
+            "Chat is ready. The description could not be generated. Try Refresh now.".to_owned(),
+        )
+    } else if ready && !matches!(cached.metadata_state.as_deref(), Some("queued" | "running")) {
+        percent = 100;
+        (
+            "ready",
+            "Ready".to_owned(),
+            "Ready for questions.".to_owned(),
+        )
+    } else {
+        let stats = library.stats();
+        let progress = stats.index.as_ref().filter(|progress| {
+            progress.name == repo.full_name && cached.sha.as_ref() == Some(&progress.sha)
+        });
+        percent = progress.map_or(if ready { 95 } else { 0 }, |progress| {
+            if progress.percent() == 0 {
+                0
+            } else {
+                1 + progress.percent() * 94 / 100
+            }
+        });
+        let eta = progress
+            .and_then(|progress| {
+                let percent = progress.percent();
+                if percent >= 5 {
+                    Some(
+                        progress.started.elapsed().as_secs_f64() * (100 - percent) as f64
+                            / percent as f64,
+                    )
+                } else {
+                    stats
+                        .seconds_per_file()
+                        .map(|average| progress.files as f64 * average)
+                }
+            })
+            .filter(|eta| *eta >= 1.0);
+        let message = if ready {
+            "Ready for questions. Finishing the description.".to_owned()
+        } else if let Some(seconds) = eta {
+            let minutes = (seconds / 60.0).ceil() as u64;
+            if seconds < 45.0 {
+                "Preparing this repo for questions (less than a minute left).".to_owned()
+            } else {
+                format!("Preparing this repo for questions (about {minutes} min left).")
+            }
+        } else {
+            "Preparing this repo for questions. An estimate will appear once files are being read."
+                .to_owned()
+        };
+        ("preparing", format!("Preparing {percent}%"), message)
+    };
+    Readiness {
+        ready,
+        percent,
+        tone,
+        badge,
+        message,
+    }
+}
+
 struct Row {
     url: String,
     name: String,
     description: String,
+    tags: Vec<String>,
+    preparation: Readiness,
+    sync_date: String,
+}
+
+#[derive(Default, Deserialize)]
+struct Filter {
+    q: Option<String>,
+    tag: Option<String>,
 }
 
 #[derive(Template)]
 #[template(path = "list.html")]
 struct List {
-    rows: Vec<Row>,
+    results: Results,
+    tags: BTreeSet<String>,
+    q: String,
+    tag: String,
 }
 
-async fn list(State(library): State<Arc<Library>>) -> Result<Html<String>, WebError> {
-    let mut rows: Vec<Row> = library
+#[derive(Template)]
+#[template(path = "cards.html")]
+struct Results {
+    rows: Vec<Row>,
+    empty_catalog: bool,
+}
+
+fn display_metadata(
+    library: &Library,
+    repo: &Repository,
+    cached: &CachedRepo,
+) -> (String, Vec<String>) {
+    let description = library.redact(cached.description.as_deref().unwrap_or(&repo.description));
+    let tags: Vec<String> = cached
+        .tags_json
+        .as_deref()
+        .and_then(|json| serde_json::from_str(json).ok())
+        .unwrap_or_default();
+    (
+        description,
+        tags.into_iter().map(|tag| library.redact(&tag)).collect(),
+    )
+}
+
+async fn list(
+    State(library): State<Arc<Library>>,
+    headers: HeaderMap,
+    Query(filter): Query<Filter>,
+) -> Result<Html<String>, WebError> {
+    let cached: HashMap<_, _> = sqlx::query_as::<_, CachedRepo>(CATALOG)
+        .bind(library.ai.embedding_model())
+        .fetch_all(&library.db)
+        .await
+        .map_err(DbError::from)?
+        .into_iter()
+        .map(|item| (item.full_name.clone(), item))
+        .collect();
+    let checked = library.stats().checked_at.clone();
+    let mut rows: Vec<_> = library
         .git
         .list_repos()
         .await?
         .into_iter()
         .filter_map(|repo| {
+            if library.redact(&repo.full_name) != repo.full_name {
+                return None;
+            }
             let url = repository_path(&repo.full_name).ok()?;
+            let absent = CachedRepo::default();
+            let cached = cached
+                .get(&repo.full_name)
+                .filter(|item| item.host_id == repo.id)
+                .unwrap_or(&absent);
+            let (description, tags) = display_metadata(&library, &repo, cached);
+            let preparation = readiness(&library, &repo, cached);
+            let sync_date = if let Some(date) = repo
+                .mirror_updated
+                .as_deref()
+                .filter(|date| !date.starts_with("0001-") && !date.is_empty())
+            {
+                format!("Last sync · {}", library.redact(date))
+            } else if let Some(last) = checked.get(&repo.id) {
+                let minutes = now().saturating_sub(*last) / 60;
+                if minutes == 0 {
+                    "Checked just now".to_owned()
+                } else {
+                    format!("Checked {minutes} min ago")
+                }
+            } else {
+                "Waiting for first sync check".to_owned()
+            };
             Some(Row {
                 url,
-                name: library.redact(&repo.full_name),
-                description: library.redact(&repo.description),
+                name: repo.full_name.clone(),
+                description,
+                tags,
+                preparation,
+                sync_date,
             })
         })
         .collect();
     rows.sort_by(|left, right| left.name.cmp(&right.name));
-    render(List { rows })
+    let empty_catalog = rows.is_empty();
+    let tags: BTreeSet<_> = rows
+        .iter()
+        .flat_map(|row| row.tags.iter().cloned())
+        .collect();
+    let q = library.redact(filter.q.as_deref().unwrap_or_default().trim());
+    let tag = library.redact(filter.tag.as_deref().unwrap_or_default().trim());
+    let search = q.to_lowercase();
+    rows.retain(|row| {
+        (tag.is_empty() || row.tags.contains(&tag))
+            && (search.is_empty()
+                || row.name.to_lowercase().contains(&search)
+                || row.description.to_lowercase().contains(&search)
+                || row.tags.iter().any(|tag| tag.contains(&search)))
+    });
+    let results = Results {
+        rows,
+        empty_catalog,
+    };
+    if headers.contains_key("hx-request") && !headers.contains_key("hx-history-restore-request") {
+        render(results)
+    } else {
+        render(List {
+            results,
+            tags,
+            q,
+            tag,
+        })
+    }
 }
 
 #[derive(Template)]
@@ -260,7 +499,8 @@ async fn repo(
     let (repo, sha) = library.current(&name).await?;
     let sha = sha.unwrap_or_default();
     let metadata = library.metadata(&name, &sha, repo.id).await?;
-    let description = metadata.map_or(repo.description, |metadata| metadata.description);
+    let description =
+        metadata.map_or_else(|| repo.description.clone(), |metadata| metadata.description);
     render(Repo {
         url: repository_path(&name).map_err(|_| WebError::NotFound)?,
         name: library.redact(&name),

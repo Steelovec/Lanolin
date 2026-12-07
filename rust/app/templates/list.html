@@ -2,16 +2,19 @@
 {% block title %}Repositories · Lanolin{% endblock %}
 {% block body %}
 <h1>Repositories</h1>
-{% if rows.is_empty() %}
-<p>No repositories are available with the configured Git host token.</p>
-{% else %}
-<ul class="repositories">
-  {% for row in rows %}
-  <li>
-    <a class="repo-name" href="{{ row.url }}">{{ row.name }}</a>
-    {% if !row.description.is_empty() %}<p>{{ row.description }}</p>{% endif %}
-  </li>
-  {% endfor %}
-</ul>
+{% if !results.empty_catalog %}
+<p class="intro">Pick a repository to ask how it works. Lanolin prepares its files in the background.</p>
+<form class="filters" action="/" method="get" hx-get="/" hx-target="#results" hx-replace-url="true"
+  hx-trigger="submit, input changed delay:250ms from:#search, change from:#tag">
+  <div><label for="search">Search repositories</label>
+    <input id="search" name="q" type="search" value="{{ q }}" placeholder="Name, description, or tag"></div>
+  <div><label for="tag">Filter by tag</label>
+    <select id="tag" name="tag">
+      <option value="">All tags</option>
+      {% for option in tags %}<option{% if option.as_str() == tag.as_str() %} selected{% endif %}>{{ option }}</option>{% endfor %}
+    </select></div>
+  <button type="submit">Search</button>
+</form>
 {% endif %}
+<div id="results"{% if !results.empty_catalog %} hx-get="/" hx-trigger="every 8s" hx-include=".filters" hx-sync=".filters:drop"{% endif %}>{{ results|safe }}</div>
 {% endblock %}

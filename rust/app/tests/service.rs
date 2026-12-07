@@ -43,6 +43,7 @@ async fn remote(State(state): State<Arc<Fixture>>, request: Request) -> Response
     let repo = json!({
         "id": 42, "full_name":"me/project", "description":"<script>bad</script>",
         "private":false,"default_branch":"main","empty":false,
+        "mirror":true,"mirror_updated":"2026-12-01T10:30:00Z",
     });
     let head = if state.advance.load(Ordering::SeqCst) == 0 {
         SHA
@@ -181,6 +182,9 @@ async fn repository_actions_cache_metadata_and_stream_commit_scoped_citations() 
     let (status, list) = hit(&app, "GET", "/", "").await;
     assert_eq!(status, StatusCode::OK);
     assert!(list.contains("/repos/me/project") && !list.contains("<script>bad</script>"));
+    assert!(list.contains("Last sync") && list.contains("Preparing 0%"));
+    let (_, filtered) = hit(&app, "GET", "/?q=missing", "").await;
+    assert!(filtered.contains("No repositories match"));
     let (status, page) = hit(&app, "GET", "/repos/me/project", "").await;
     assert_eq!(status, StatusCode::OK);
     assert!(page.contains("Ask about this repository"));
