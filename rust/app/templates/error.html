@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Request failed · Lanolin{% endblock %}
+{% block body %}
+<section id="request-error" class="empty">
+  <h1>Request failed</h1>
+  <p class="problem-message">{{ problem.message }}</p>
+  <details>
+    <summary>Details</summary>
+    <p class="problem-details">{{ problem.details }}</p>
+  </details>
+  <p><a href="/">Repositories</a></p>
+</section>
+{% endblock %}

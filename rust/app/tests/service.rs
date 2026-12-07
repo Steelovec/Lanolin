@@ -201,6 +201,9 @@ async fn repository_actions_cache_metadata_and_stream_commit_scoped_citations() 
     assert_eq!(status, StatusCode::OK);
     assert!(file.contains("id=\"L1\"") && file.contains("Uses SQLite"));
     assert!(page.contains("<progress") && page.contains("disabled"));
+    let (status, error) = hit(&app, "POST", "/repos/me/project/chat", "question=").await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    assert!(error.contains("Details") && error.contains("2,000 characters"));
     let (status, notice) = hit(&app, "POST", "/repos/me/project/chat", "question=How").await;
     assert_eq!(status, StatusCode::OK);
     assert!(notice.contains("Preparing this repo"));

@@ -2,7 +2,7 @@ use sqlx::SqlitePool;
 
 use crate::db::DbError;
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Kind {
     Mirror,
     Metadata,

@@ -17,7 +17,7 @@
 - (x) Put chat first on the repository page.
 - (x) Offer one manual refresh action.
 - (x) Show chat progress, controls, and linked citations.
-- ( ) Explain errors and recovery steps.
+- (x) Explain errors and recovery steps.
 - ( ) Polish the responsive UI and update the runbook.
 
 ## Rust port

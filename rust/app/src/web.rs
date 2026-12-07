@@ -7,7 +7,7 @@ use std::{
 use askama::Template;
 use axum::{
     Form, Router,
-    extract::{DefaultBodyLimit, Path, Query, State},
+    extract::{DefaultBodyLimit, Path, Query, State, rejection::FormRejection},
     http::{HeaderMap, StatusCode, header},
     middleware::{self, Next},
     response::{
@@ -156,7 +156,101 @@ impl IntoResponse for WebError {
             }
             _ => StatusCode::INTERNAL_SERVER_ERROR,
         };
-        (status, self.to_string()).into_response()
+        let problem = Problem {
+            message: error_message(&self),
+            details: self.to_string(),
+        };
+        match (ErrorPage { problem }).render() {
+            Ok(html) => (status, Html(html)).into_response(),
+            Err(_) => (
+                status,
+                "Lanolin could not render the page. Try reloading it.",
+            )
+                .into_response(),
+        }
+    }
+}
+
+#[derive(Serialize)]
+struct Problem<'a> {
+    message: &'a str,
+    details: String,
+}
+
+#[derive(Template)]
+#[template(path = "error.html")]
+struct ErrorPage {
+    problem: Problem<'static>,
+}
+
+fn ai_message(error: &AiError) -> &'static str {
+    match error {
+        AiError::Offline => {
+            "The AI model is not reachable. Check that Ollama or your hosted provider is running."
+        }
+        AiError::Http(StatusCode::UNAUTHORIZED | StatusCode::FORBIDDEN) => {
+            "The AI provider refused access. Check the provider credentials."
+        }
+        AiError::Http(StatusCode::NOT_FOUND) => {
+            "The AI model could not be found. Check the configured model names."
+        }
+        AiError::Http(StatusCode::TOO_MANY_REQUESTS) => {
+            "The AI provider is busy. Wait a moment and try again."
+        }
+        AiError::Private => {
+            "This private repo needs a local AI model. Switch Lanolin to Ollama to ask questions."
+        }
+        AiError::Metadata => {
+            "The AI could not write a description. Check the chat model, then choose Refresh now."
+        }
+        _ => "The AI model could not complete the request. Check the model and try again.",
+    }
+}
+
+fn host_message(error: &HostError) -> &'static str {
+    match error {
+        HostError::Status(StatusCode::UNAUTHORIZED | StatusCode::FORBIDDEN) => {
+            "The Git host refused access. Check the Lanolin token and its repository permissions."
+        }
+        HostError::Status(StatusCode::NOT_FOUND) => {
+            "This repository or file is unavailable. Check the link or return to Repositories."
+        }
+        _ => {
+            "Lanolin could not read from the Git host. Check that the host and its connection are up, then try again."
+        }
+    }
+}
+
+fn work_message(error: &WorkError) -> &'static str {
+    match error {
+        WorkError::Ai(error) => ai_message(error),
+        WorkError::Host(error) => host_message(error),
+        WorkError::Empty => "Push a commit to the default branch to start preparation.",
+        WorkError::Timeout => {
+            "Preparation ran out of time. Check the AI model, then choose Refresh now."
+        }
+        WorkError::Identity => {
+            "The repository changed during the request. Reload the page and try again."
+        }
+        WorkError::Db(_) => {
+            "Lanolin could not read or save its data. Check the service logs and try again."
+        }
+    }
+}
+
+fn error_message(error: &WebError) -> &'static str {
+    match error {
+        WebError::Work(error) => work_message(error),
+        WebError::Ai(error) => ai_message(error),
+        WebError::Host(error) => host_message(error),
+        WebError::NotFound => {
+            "This repository or file is unavailable. Check the link or return to Repositories."
+        }
+        WebError::Question => "Enter a question using 1 to 2,000 characters, then try again.",
+        WebError::Db(_) => {
+            "Lanolin could not read or save its data. Check the service logs and try again."
+        }
+        WebError::Template(_) => "Lanolin could not render the page. Try reloading it.",
     }
 }
 
@@ -225,6 +319,7 @@ struct CachedRepo {
     has_files: bool,
     index_state: Option<String>,
     metadata_state: Option<String>,
+    mirror_state: Option<String>,
 }
 
 const CATALOG: &str =
@@ -233,13 +328,15 @@ const CATALOG: &str =
            AND commit_sha = head_sha AND model = ?1) AS indexed,
        EXISTS (SELECT 1 FROM chunks WHERE full_name = repositories.full_name
            AND commit_sha = head_sha AND model = ?1) AS has_files,
-       idx.state AS index_state, meta.state AS metadata_state
+       idx.state AS index_state, meta.state AS metadata_state, mirror.state AS mirror_state
      FROM repositories LEFT JOIN metadata ON metadata.full_name = repositories.full_name
           AND metadata.commit_sha = head_sha
      LEFT JOIN jobs AS idx ON idx.full_name = repositories.full_name
           AND idx.commit_sha = head_sha AND idx.kind = 'index'
      LEFT JOIN jobs AS meta ON meta.full_name = repositories.full_name
-          AND meta.commit_sha = head_sha AND meta.kind = 'metadata'";
+          AND meta.commit_sha = head_sha AND meta.kind = 'metadata'
+     LEFT JOIN jobs AS mirror ON mirror.full_name = repositories.full_name
+          AND mirror.commit_sha = '' AND mirror.kind = 'mirror'";
 
 struct Readiness {
     ready: bool,
@@ -247,13 +344,14 @@ struct Readiness {
     tone: &'static str,
     badge: String,
     message: String,
+    details: String,
 }
 
 fn readiness(library: &Library, repo: &Repository, cached: &CachedRepo) -> Readiness {
     let ready =
         cached.indexed && cached.has_files && library.ai.check_privacy(repo.private).is_ok();
     let mut percent = 0;
-    let (tone, badge, message) = if repo.empty {
+    let (tone, badge, mut message) = if repo.empty {
         (
             "attention",
             "Needs attention".to_owned(),
@@ -285,6 +383,8 @@ fn readiness(library: &Library, repo: &Repository, cached: &CachedRepo) -> Readi
             "Needs attention".to_owned(),
             "Chat is ready. The description could not be generated. Try Refresh now.".to_owned(),
         )
+    } else if cached.mirror_state.as_deref() == Some("failed") {
+        ("attention", "Needs attention".to_owned(), "The Git host could not refresh this mirror. Check the repository and token permissions.".to_owned())
     } else if ready && !matches!(cached.metadata_state.as_deref(), Some("queued" | "running")) {
         percent = 100;
         (
@@ -334,12 +434,39 @@ fn readiness(library: &Library, repo: &Repository, cached: &CachedRepo) -> Readi
         };
         ("preparing", format!("Preparing {percent}%"), message)
     };
+    let mut details = String::new();
+    if let Some((kind, _)) = [
+        (Kind::Index, &cached.index_state),
+        (Kind::Metadata, &cached.metadata_state),
+        (Kind::Mirror, &cached.mirror_state),
+    ]
+    .into_iter()
+    .find(|(_, state)| state.as_deref() == Some("failed"))
+    {
+        let stats = library.stats();
+        let expected = if kind == Kind::Mirror {
+            ""
+        } else {
+            cached.sha.as_deref().unwrap_or_default()
+        };
+        if let Some((_, error)) = stats
+            .failures
+            .get(&(repo.full_name.clone(), kind))
+            .filter(|(sha, _)| sha == expected)
+        {
+            message = work_message(error).to_owned();
+            details = library.redact(&error.to_string());
+        } else {
+            details = format!("{} job failed", kind.name());
+        }
+    }
     Readiness {
         ready,
         percent,
         tone,
         badge,
         message,
+        details,
     }
 }
 
@@ -686,9 +813,10 @@ struct Citation<'a> {
 async fn chat(
     State(library): State<Arc<Library>>,
     Path((owner, repo)): Path<(String, String)>,
-    Form(form): Form<Question>,
+    form: Result<Form<Question>, FormRejection>,
 ) -> Result<Response, WebError> {
     let name = full_name(owner, repo)?;
+    let Form(form) = form.map_err(|_| WebError::Question)?;
     let question = form.question.trim();
     if question.is_empty() || question.chars().count() > 2000 {
         return Err(WebError::Question);
@@ -698,7 +826,7 @@ async fn chat(
     let cached = cached_repo(&library, &repo, Some(&sha)).await?;
     let preparation = readiness(&library, &repo, &cached);
     if !preparation.ready {
-        return chat_notice(&preparation.message);
+        return chat_notice(&preparation.message, preparation.details);
     }
     let model = library.ai.embedding_model();
     let question = library.redact(question);
@@ -719,6 +847,7 @@ async fn chat(
     if sources.is_empty() {
         return chat_notice(
             "No relevant files were found. Try a more specific question or refresh the repo.",
+            "Search returned no matching vectors".into(),
         );
     }
     library.verify_identity(&name, repo.id).await?;
@@ -759,10 +888,10 @@ async fn chat(
         .into_response())
 }
 
-fn chat_notice(message: &str) -> Result<Response, WebError> {
+fn chat_notice(message: &str, details: String) -> Result<Response, WebError> {
     let notice = Event::default()
         .event("failure")
-        .json_data(message)
+        .json_data(Problem { message, details })
         .map_err(|_| AiError::Response)?;
     Ok(Sse::new(stream::once(async { Ok::<_, Infallible>(notice) })).into_response())
 }
@@ -802,7 +931,10 @@ async fn answer_event(
 fn failure_event(error: &AiError) -> Option<(Result<Event, Infallible>, Option<AnswerState>)> {
     let event = Event::default()
         .event("failure")
-        .json_data(error.to_string())
+        .json_data(Problem {
+            message: ai_message(error),
+            details: error.to_string(),
+        })
         .ok()?;
     Some((Ok(event), None))
 }

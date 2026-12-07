@@ -35,6 +35,7 @@ pub struct Stats {
     pub average_files: usize,
     pub total_time: Duration,
     pub checked_at: HashMap<i64, i64>,
+    pub failures: HashMap<(String, Kind), (String, WorkError)>,
 }
 
 impl Stats {
@@ -535,6 +536,15 @@ impl Library {
                 .map(|error| error.to_string())
                 .unwrap_or_default(),
         );
+        let mut stats = self.stats();
+        let key = (job.full_name, kind);
+        if matches!(outcome, Outcome::Failed)
+            && let Err(error) = result
+        {
+            stats.failures.insert(key, (job.commit_sha, error));
+        } else {
+            stats.failures.remove(&key);
+        }
         Ok(true)
     }
 }

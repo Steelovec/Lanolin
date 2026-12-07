@@ -1,8 +1,37 @@
 const form = document.querySelector("#chat");
 
+function htmlProblem(html) {
+  const page = new DOMParser().parseFromString(html, "text/html");
+  return {
+    message: page.querySelector(".problem-message")?.textContent,
+    details: page.querySelector(".problem-details")?.textContent,
+  };
+}
+
+function showProblem(target, problem) {
+  const message = document.createElement("p");
+  message.textContent = problem.message || "Lanolin could not complete the request. Reload and try again.";
+  target.replaceChildren(message);
+  if (problem.details) {
+    const details = document.createElement("details");
+    const summary = document.createElement("summary");
+    summary.textContent = "Details";
+    const text = document.createElement("p");
+    text.textContent = problem.details;
+    details.append(summary, text);
+    target.append(details);
+  }
+}
+
 document.body.addEventListener("htmx:responseError", (event) => {
+  const target = event.detail.target;
   const message = document.querySelector("#message");
-  if (message) message.textContent = event.detail.xhr.responseText || "The request failed.";
+  const problem = htmlProblem(event.detail.xhr.responseText);
+  if (target?.id === "actions") {
+    if (message) showProblem(message, problem);
+  } else if (target) {
+    showProblem(target, problem);
+  }
 });
 
 if (form) {
@@ -41,10 +70,12 @@ if (form) {
     title.textContent = prompt;
     const answer = document.createElement("div");
     answer.className = "answer";
+    const failure = document.createElement("div");
+    failure.setAttribute("role", "status");
     const sources = document.createElement("ul");
     sources.className = "sources";
     sources.setAttribute("aria-label", "File citations");
-    turn.append(title, answer, sources);
+    turn.append(title, answer, sources, failure);
     turns.append(turn);
     status.textContent = "Thinking…";
 
@@ -54,7 +85,11 @@ if (form) {
         body: new URLSearchParams({ question: prompt }),
         signal: controller.signal,
       });
-      if (!response.ok) throw new Error(await response.text());
+      if (!response.ok) {
+        showProblem(failure, htmlProblem(await response.text()));
+        status.textContent = "Question could not be answered.";
+        return;
+      }
       if (!response.body) throw new Error("The browser could not open the answer stream.");
 
       const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
@@ -84,7 +119,9 @@ if (form) {
             status.textContent = "Writing answer…";
             answer.append(document.createTextNode(JSON.parse(data)));
           } else if (kind === "failure") {
-            throw new Error(JSON.parse(data));
+            showProblem(failure, JSON.parse(data));
+            status.textContent = "Question could not be answered.";
+            return;
           } else if (kind === "done") {
             finished = true;
           }
@@ -92,7 +129,15 @@ if (form) {
       }
       status.textContent = finished ? "Answer ready." : "The answer stream closed early. Try asking again.";
     } catch (error) {
-      status.textContent = error.name === "AbortError" ? "Answer stopped." : error.message;
+      if (error.name === "AbortError") {
+        status.textContent = "Answer stopped.";
+      } else {
+        status.textContent = "Question could not be answered.";
+        showProblem(failure, {
+          message: "The answer connection was interrupted. Try asking again.",
+          details: error.name,
+        });
+      }
     } finally {
       controller = undefined;
       syncInput();
