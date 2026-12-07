@@ -48,6 +48,7 @@ pub struct Entry {
     #[serde(rename = "type")]
     pub kind: String,
     pub size: Option<usize>,
+    pub sha: Option<String>,
 }
 
 #[derive(Clone, Debug, Deserialize)]

@@ -22,12 +22,15 @@ use serde_json::{Value, json};
 use settings_rs::port::{HostConfig, ProviderConfig};
 use tower::ServiceExt;
 
+const NEXT: &str = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
 const SHA: &str = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
 
 #[derive(Default)]
 struct Fixture {
     completions: AtomicUsize,
     mirror: AtomicUsize,
+    advance: AtomicUsize,
+    embeddings: AtomicUsize,
 }
 
 async fn remote(State(state): State<Arc<Fixture>>, request: Request) -> Response {
@@ -41,6 +44,11 @@ async fn remote(State(state): State<Arc<Fixture>>, request: Request) -> Response
         "id": 42, "full_name":"me/project", "description":"<script>bad</script>",
         "private":false,"default_branch":"main","empty":false,
     });
+    let head = if state.advance.load(Ordering::SeqCst) == 0 {
+        SHA
+    } else {
+        NEXT
+    };
     let body = match path.as_str() {
         "/api/v1/user/repos"
             if request
@@ -53,9 +61,9 @@ async fn remote(State(state): State<Arc<Fixture>>, request: Request) -> Response
         }
         "/api/v1/user/repos" => json!([]),
         "/api/v1/repos/me/project" => repo,
-        "/api/v1/repos/me/project/commits" => json!([{"sha":SHA}]),
-        path if path.ends_with(SHA) => {
-            json!({"tree":[{"path":"README.md","type":"blob","mode":"100644"}],"truncated":false})
+        "/api/v1/repos/me/project/commits" => json!([{"sha":head}]),
+        path if path.ends_with(SHA) || path.ends_with(NEXT) => {
+            json!({"tree":[{"path":"README.md","type":"blob","mode":"100644","sha":"same-readme"}],"truncated":false})
         }
         "/api/v1/repos/me/project/raw/README.md" => {
             assert_eq!(
@@ -69,7 +77,10 @@ async fn remote(State(state): State<Arc<Fixture>>, request: Request) -> Response
             state.mirror.fetch_add(1, Ordering::SeqCst);
             return StatusCode::ACCEPTED.into_response();
         }
-        "/v1/embeddings" => json!({"data":[{"embedding":[0.8,0.2]}]}),
+        "/v1/embeddings" => {
+            state.embeddings.fetch_add(1, Ordering::SeqCst);
+            json!({"data":[{"embedding":[0.8,0.2]}]})
+        }
         "/v1/chat/completions" => {
             let bytes = to_bytes(request.into_body(), 100_000).await.unwrap();
             let request: Value = serde_json::from_slice(&bytes).unwrap();
@@ -211,5 +222,18 @@ async fn repository_actions_cache_metadata_and_stream_commit_scoped_citations() 
     assert!(answer.contains("event: sources") && answer.contains("README.md"));
     assert!(answer.contains("event: text") && answer.contains("Uses SQLite"));
     assert!(answer.contains("event: done"));
+    let calls = fixture.embeddings.load(Ordering::SeqCst);
+    fixture.advance.store(1, Ordering::SeqCst);
+    library.discover().await.unwrap();
+    assert!(library.process_one(Kind::Index, now()).await.unwrap());
+    assert_eq!(fixture.embeddings.load(Ordering::SeqCst), calls);
+    assert_eq!(
+        sqlx::query_scalar::<_, String>("SELECT path FROM chunks WHERE commit_sha = ?")
+            .bind(NEXT)
+            .fetch_one(&library.db)
+            .await
+            .unwrap(),
+        "README.md"
+    );
     process.abort();
 }

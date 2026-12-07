@@ -1,4 +1,5 @@
 use std::{
+    collections::HashMap,
     sync::Arc,
     time::{Duration, SystemTime, UNIX_EPOCH},
 };
@@ -289,13 +290,35 @@ impl Library {
         if retrieval::indexed(&self.db, name, sha, model, repo.id).await? {
             return Ok(());
         }
-        let mut tree = self.git.tree(name, sha).await?;
-        tree.retain(|entry| supported(entry, self.max_file_bytes));
-        tree.sort_by(|left, right| {
-            (!is_readme(&left.path), &left.path).cmp(&(!is_readme(&right.path), &right.path))
-        });
+        let tree = index_entries(self.git.tree(name, sha).await?, self.max_file_bytes);
+        let previous = retrieval::previous_index(&self.db, name, model, repo.id).await?;
+        let mut previous_hashes = HashMap::new();
+        if let Some(previous) = &previous {
+            match self.git.tree(name, previous).await {
+                Ok(tree) => {
+                    previous_hashes.extend(
+                        index_entries(tree, self.max_file_bytes)
+                            .into_iter()
+                            .filter_map(|entry| Some((entry.path, entry.sha?))),
+                    );
+                }
+                // A force-push can make the old tree unreachable.
+                Err(HostError::Status(reqwest::StatusCode::NOT_FOUND)) => {}
+                Err(error) => return Err(error.into()),
+            }
+        }
         let mut chunks = Vec::new();
-        for entry in tree.into_iter().take(40) {
+        let mut unchanged = Vec::new();
+        for entry in tree {
+            if entry
+                .sha
+                .as_ref()
+                .is_some_and(|sha| previous_hashes.get(&entry.path) == Some(sha))
+                && self.redact(&entry.path) == entry.path
+            {
+                unchanged.push(entry.path);
+                continue;
+            }
             let raw = self.git.file(name, sha, &entry.path).await?;
             if raw.len() > self.max_file_bytes {
                 continue;
@@ -341,6 +364,11 @@ impl Library {
             return Err(WorkError::Identity);
         }
         retrieval::store(&mut transaction, name, sha, model, chunks).await?;
+        if let Some(previous) = previous {
+            for path in unchanged {
+                retrieval::reuse_file(&mut transaction, name, &previous, sha, model, &path).await?;
+            }
+        }
         transaction.commit().await.map_err(DbError::from)?;
         Ok(())
     }
@@ -386,6 +414,15 @@ pub fn workers(library: Arc<Library>) -> [tokio::task::JoinHandle<()>; 4] {
         })
     });
     [discovery, mirror, metadata, index]
+}
+
+fn index_entries(mut tree: Vec<Entry>, max_bytes: usize) -> Vec<Entry> {
+    tree.retain(|entry| supported(entry, max_bytes));
+    tree.sort_by(|left, right| {
+        (!is_readme(&left.path), &left.path).cmp(&(!is_readme(&right.path), &right.path))
+    });
+    tree.truncate(40);
+    tree
 }
 
 fn is_readme(path: &str) -> bool {

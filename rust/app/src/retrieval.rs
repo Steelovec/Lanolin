@@ -62,6 +62,46 @@ pub async fn indexed(
     Ok(present)
 }
 
+pub async fn previous_index(
+    db: &SqlitePool,
+    name: &str,
+    model: &str,
+    host_id: i64,
+) -> Result<Option<String>, DbError> {
+    Ok(sqlx::query_scalar(
+        "SELECT commit_sha FROM indexed_commits AS i JOIN repositories USING(full_name)
+         WHERE full_name = ? AND model = ? AND host_id = ? ORDER BY i.rowid DESC LIMIT 1",
+    )
+    .bind(name)
+    .bind(model)
+    .bind(host_id)
+    .fetch_optional(db)
+    .await?)
+}
+
+pub async fn reuse_file(
+    transaction: &mut Transaction<'_, Sqlite>,
+    name: &str,
+    previous: &str,
+    current: &str,
+    model: &str,
+    path: &str,
+) -> Result<(), DbError> {
+    sqlx::query(
+        "INSERT INTO chunks
+         SELECT full_name, ?, model, path, line_start, line_end, content, embedding FROM chunks
+         WHERE full_name = ? AND commit_sha = ? AND model = ? AND path = ?",
+    )
+    .bind(current)
+    .bind(name)
+    .bind(previous)
+    .bind(model)
+    .bind(path)
+    .execute(&mut **transaction)
+    .await?;
+    Ok(())
+}
+
 pub async fn store(
     transaction: &mut Transaction<'_, Sqlite>,
     name: &str,

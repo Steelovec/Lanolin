@@ -8,7 +8,7 @@
 ## Speed and repository UI
 
 - (x) Automatically prepare repositories and filter index inputs.
-- ( ) Reuse embeddings for unchanged files.
+- (x) Reuse embeddings for unchanged files.
 - ( ) Batch and parallelize embeddings with bounded retries.
 - ( ) Generate metadata with a short, no-thinking prompt.
 - ( ) Bound chat context and stream answers.
