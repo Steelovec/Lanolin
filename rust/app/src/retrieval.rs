@@ -79,6 +79,23 @@ pub async fn previous_index(
     .await?)
 }
 
+pub async fn cached_files(
+    db: &SqlitePool,
+    name: &str,
+    sha: &str,
+    model: &str,
+) -> Result<Vec<(String, String, i64)>, DbError> {
+    Ok(sqlx::query_as(
+        "SELECT path, content, MIN(line_start) FROM chunks
+         WHERE full_name = ? AND commit_sha = ? AND model = ? GROUP BY path",
+    )
+    .bind(name)
+    .bind(sha)
+    .bind(model)
+    .fetch_all(db)
+    .await?)
+}
+
 pub async fn reuse_file(
     transaction: &mut Transaction<'_, Sqlite>,
     name: &str,
@@ -108,13 +125,18 @@ pub async fn store(
     sha: &str,
     model: &str,
     chunks: Vec<VectorChunk>,
+    retained_paths: &[String],
 ) -> Result<(), DbError> {
-    sqlx::query("DELETE FROM chunks WHERE full_name = ? AND commit_sha = ? AND model = ?")
-        .bind(name)
-        .bind(sha)
-        .bind(model)
-        .execute(&mut **transaction)
-        .await?;
+    sqlx::query(
+        "DELETE FROM chunks WHERE full_name = ? AND commit_sha = ? AND model = ?
+        AND path NOT IN (SELECT value FROM json_each(?))",
+    )
+    .bind(name)
+    .bind(sha)
+    .bind(model)
+    .bind(serde_json::json!(retained_paths).to_string())
+    .execute(&mut **transaction)
+    .await?;
     for chunk in chunks {
         sqlx::query("INSERT INTO chunks VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
             .bind(name)
@@ -198,6 +220,7 @@ mod tests {
                     },
                     embedding: vec![1.0, 0.0],
                 }],
+                &[],
             )
             .await
             .unwrap();

@@ -31,6 +31,7 @@ struct Fixture {
     mirror: AtomicUsize,
     advance: AtomicUsize,
     embeddings: AtomicUsize,
+    embed_inputs: AtomicUsize,
 }
 
 async fn remote(State(state): State<Arc<Fixture>>, request: Request) -> Response {
@@ -64,15 +65,40 @@ async fn remote(State(state): State<Arc<Fixture>>, request: Request) -> Response
         "/api/v1/repos/me/project" => repo,
         "/api/v1/repos/me/project/commits" => json!([{"sha":head}]),
         path if path.ends_with(SHA) || path.ends_with(NEXT) => {
-            json!({"tree":[{"path":"README.md","type":"blob","mode":"100644","sha":"same-readme"}],"truncated":false})
+            let first = path.ends_with(SHA);
+            let mut tree = vec![
+                json!({"path":"README.md","type":"blob","mode":"100644","sha":"same-readme"}),
+                json!({"path":"src/main.rs","type":"blob","mode":"100644","sha": if first {"source-a"} else {"source-b"}}),
+                json!({"path":"Cargo.lock","type":"blob","mode":"100644","sha":"lock"}),
+                json!({"path":"vendor/package.js","type":"blob","mode":"100644","sha":"vendored"}),
+                json!({"path":"huge.txt","type":"blob","mode":"100644","size":999999,"sha":"large"}),
+                json!({"path":"generated.rs","type":"blob","mode":"100644","sha":"generated"}),
+                json!({"path":"binary.txt","type":"blob","mode":"100644","sha":"binary"}),
+            ];
+            if first {
+                tree.push(json!({"path":"old.rs","type":"blob","mode":"100644","sha":"deleted"}));
+            }
+            json!({"tree":tree,"truncated":false})
         }
         "/api/v1/repos/me/project/raw/README.md" => {
-            assert_eq!(
-                request.uri().query().unwrap_or_default(),
-                format!("ref={SHA}")
-            );
+            assert!(request.uri().query().is_some_and(
+                |query| query == format!("ref={SHA}") || query == format!("ref={NEXT}")
+            ));
             return "Uses SQLite.\nRun the planner to index files.".into_response();
         }
+        "/api/v1/repos/me/project/raw/src/main.rs" => {
+            let text = if request.uri().query() == Some(&format!("ref={SHA}")) {
+                "fn original() {}\n"
+            } else {
+                "fn changed() {}\n"
+            };
+            return text.repeat(300).into_response();
+        }
+        "/api/v1/repos/me/project/raw/old.rs" => return "fn old() {}".into_response(),
+        "/api/v1/repos/me/project/raw/generated.rs" => {
+            return "// @generated\nfn ignore_me() {}".into_response();
+        }
+        "/api/v1/repos/me/project/raw/binary.txt" => return vec![0_u8, 159, 146].into_response(),
         "/api/v1/repos/me/project/mirror-sync" => {
             assert_eq!(request.method(), "POST");
             state.mirror.fetch_add(1, Ordering::SeqCst);
@@ -83,9 +109,16 @@ async fn remote(State(state): State<Arc<Fixture>>, request: Request) -> Response
             let bytes = to_bytes(request.into_body(), 100_000).await.unwrap();
             let request: Value = serde_json::from_slice(&bytes).unwrap();
             let count = request["input"].as_array().map_or(1, Vec::len);
+            state.embed_inputs.fetch_add(count, Ordering::SeqCst);
             let data: Vec<_> = (0..count)
                 .rev()
-                .map(|index| json!({"index":index,"embedding":[0.8,0.2]}))
+                .map(|index| {
+                    let code = request["input"]
+                        .as_array()
+                        .and_then(|texts| texts[index].as_str())
+                        .is_some_and(|text| text.starts_with("fn"));
+                    json!({"index":index,"embedding": if code {[0.2,0.8]} else {[0.8,0.2]}})
+                })
                 .collect();
             json!({"data":data})
         }
@@ -242,6 +275,8 @@ async fn repository_actions_cache_metadata_and_stream_commit_scoped_citations() 
     assert!(!library.process_one(Kind::Metadata, now()).await.unwrap());
 
     assert!(library.process_one(Kind::Index, now()).await.unwrap());
+    assert_eq!(fixture.embeddings.load(Ordering::SeqCst), 2);
+    assert_eq!(fixture.embed_inputs.load(Ordering::SeqCst), 12);
     assert!(library.process_one(Kind::Mirror, now()).await.unwrap());
     assert_eq!(fixture.mirror.load(Ordering::SeqCst), 1);
     let (status, page) = hit(&app, "GET", "/status", "").await;
@@ -259,18 +294,24 @@ async fn repository_actions_cache_metadata_and_stream_commit_scoped_citations() 
     assert!(answer.contains("event: text") && answer.contains("Uses SQLite"));
     assert!(answer.contains("event: done"));
     assert!(answer.contains("[redacted]") && !answer.contains("fixture-"));
-    let calls = fixture.embeddings.load(Ordering::SeqCst);
+    let inputs = fixture.embed_inputs.load(Ordering::SeqCst);
     fixture.advance.store(1, Ordering::SeqCst);
     library.discover().await.unwrap();
     assert!(library.process_one(Kind::Index, now()).await.unwrap());
-    assert_eq!(fixture.embeddings.load(Ordering::SeqCst), calls);
+    assert_eq!(fixture.embed_inputs.load(Ordering::SeqCst), inputs + 10);
+    let paths = sqlx::query_scalar::<_, String>(
+        "SELECT DISTINCT path FROM chunks WHERE commit_sha = ? ORDER BY path",
+    )
+    .bind(NEXT)
+    .fetch_all(&library.db)
+    .await
+    .unwrap();
+    assert_eq!(paths, ["README.md", "src/main.rs"]);
     assert_eq!(
-        sqlx::query_scalar::<_, String>("SELECT path FROM chunks WHERE commit_sha = ?")
-            .bind(NEXT)
-            .fetch_one(&library.db)
-            .await
-            .unwrap(),
-        "README.md"
+        hit(&app, "POST", "/repos/me/project/refresh", "").await.0,
+        StatusCode::SEE_OTHER
     );
+    assert!(library.process_one(Kind::Index, now()).await.unwrap());
+    assert_eq!(fixture.embed_inputs.load(Ordering::SeqCst), inputs + 10);
     process.abort();
 }

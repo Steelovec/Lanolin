@@ -69,7 +69,8 @@ pub async fn claim(pool: &SqlitePool, kind: Kind, now: i64) -> Result<Option<Job
            ((state = 'queued' AND available_at <= ?) OR (state = 'running' AND lease_until <= ?))
            AND (kind = 'mirror' OR commit_sha =
              (SELECT head_sha FROM repositories WHERE repositories.full_name = jobs.full_name))
-           ORDER BY CASE WHEN kind = 'mirror' THEN id ELSE -id END LIMIT 1)
+           ORDER BY CASE WHEN kind = 'mirror' THEN id ELSE 0 END,
+                    attempts > 0, available_at DESC, id DESC LIMIT 1)
          RETURNING id, full_name, commit_sha, attempts,
            (SELECT host_id FROM repositories WHERE repositories.full_name = jobs.full_name) AS host_id",
     )
@@ -130,6 +131,23 @@ pub async fn request_mirror_on(
 mod tests {
     use super::*;
     use crate::db::{open, set_repository};
+
+    #[tokio::test]
+    async fn newest_head_wins_even_if_queued_first() {
+        let directory = tempfile::tempdir().unwrap();
+        let db = open(&directory.path().join("jobs.db")).await.unwrap();
+        for (repo, sha, date) in [("one/new", "new", 30), ("one/old", "old", 20)] {
+            set_repository(&db, repo, 1, Some(sha)).await.unwrap();
+            enqueue(&db, Kind::Index, repo, sha, date).await.unwrap();
+        }
+        enqueue(&db, Kind::Index, "one/old", "stale", 40)
+            .await
+            .unwrap();
+        let job = claim(&db, Kind::Index, 40).await.unwrap().unwrap();
+        assert_eq!(job.commit_sha, "new");
+        let job = claim(&db, Kind::Index, 40).await.unwrap().unwrap();
+        assert_eq!(job.commit_sha, "old");
+    }
 
     #[tokio::test]
     async fn mirror_claims_are_exclusive_and_retry_after_backoff() {

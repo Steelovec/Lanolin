@@ -158,15 +158,32 @@ impl Gitea {
     }
 
     async fn body(&self, path: &str, query: &[(&str, &str)]) -> Result<Vec<u8>, HostError> {
+        self.body_up_to(path, query, RESPONSE_LIMIT)
+            .await?
+            .ok_or(HostError::Limit)
+    }
+
+    async fn body_up_to(
+        &self,
+        path: &str,
+        query: &[(&str, &str)],
+        limit: usize,
+    ) -> Result<Option<Vec<u8>>, HostError> {
         let mut response = self.request(Method::GET, path, query).await?;
+        if response
+            .content_length()
+            .is_some_and(|size| size > limit as u64)
+        {
+            return Ok(None);
+        }
         let mut bytes = Vec::new();
         while let Some(chunk) = response.chunk().await.map_err(|_| HostError::Transport)? {
-            if bytes.len().saturating_add(chunk.len()) > RESPONSE_LIMIT {
-                return Err(HostError::Limit);
+            if bytes.len().saturating_add(chunk.len()) > limit {
+                return Ok(None);
             }
             bytes.extend_from_slice(&chunk);
         }
-        Ok(bytes)
+        Ok(Some(bytes))
     }
 
     pub async fn list_repos(&self) -> Result<Vec<Repository>, HostError> {
@@ -224,6 +241,18 @@ impl Gitea {
     }
 
     pub async fn file(&self, repo: &str, sha: &str, path: &str) -> Result<Vec<u8>, HostError> {
+        self.file_up_to(repo, sha, path, RESPONSE_LIMIT)
+            .await?
+            .ok_or(HostError::Limit)
+    }
+
+    pub async fn file_up_to(
+        &self,
+        repo: &str,
+        sha: &str,
+        path: &str,
+        limit: usize,
+    ) -> Result<Option<Vec<u8>>, HostError> {
         check_sha(sha)?;
         let mut raw = Url::parse(&format!("{}{}/raw", self.base, repository_path(repo)?))
             .map_err(|_| HostError::Path)?;
@@ -244,7 +273,7 @@ impl Gitea {
                     .path(),
             )
             .ok_or(HostError::Path)?;
-        self.body(endpoint, &[("ref", sha)]).await
+        self.body_up_to(endpoint, &[("ref", sha)], limit).await
     }
 
     pub async fn commits(&self, repo: &str, branch: &str) -> Result<Vec<Commit>, HostError> {

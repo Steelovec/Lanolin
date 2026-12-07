@@ -9,6 +9,16 @@ pub trait GitHost: Send + Sync {
     async fn repository(&self, name: &str) -> Result<Repository, HostError>;
     async fn tree(&self, name: &str, sha: &str) -> Result<Vec<Entry>, HostError>;
     async fn file(&self, name: &str, sha: &str, path: &str) -> Result<Vec<u8>, HostError>;
+    async fn file_up_to(
+        &self,
+        name: &str,
+        sha: &str,
+        path: &str,
+        limit: usize,
+    ) -> Result<Option<Vec<u8>>, HostError> {
+        let bytes = self.file(name, sha, path).await?;
+        Ok((bytes.len() <= limit).then_some(bytes))
+    }
     async fn commits(&self, name: &str, branch: &str) -> Result<Vec<Commit>, HostError>;
     async fn mirror_sync(&self, name: &str) -> Result<(), HostError>;
     fn redact(&self, text: &str) -> String {
@@ -32,6 +42,15 @@ impl GitHost for Gitea {
     }
     async fn file(&self, name: &str, sha: &str, path: &str) -> Result<Vec<u8>, HostError> {
         Gitea::file(self, name, sha, path).await
+    }
+    async fn file_up_to(
+        &self,
+        name: &str,
+        sha: &str,
+        path: &str,
+        limit: usize,
+    ) -> Result<Option<Vec<u8>>, HostError> {
+        Gitea::file_up_to(self, name, sha, path, limit).await
     }
     async fn commits(&self, name: &str, branch: &str) -> Result<Vec<Commit>, HostError> {
         Gitea::commits(self, name, branch).await

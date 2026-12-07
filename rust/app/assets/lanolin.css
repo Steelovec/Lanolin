@@ -1,40 +1,119 @@
 :root {
-  color-scheme: light;
-  --paper: #f1f5f4;
-  --sheet: #fbfdfc;
-  --ink: #172f36;
-  --muted: #435b64;
-  --line: #b7c8c9;
-  --action: #006471;
+  color-scheme: light dark;
+  --paper: #eaf0f6;
+  --sheet: #f9fbfe;
+  --ink: #1a2c3a;
+  --muted: #435b6d;
+  --line: #9fb3c1;
+  --action: #17557b;
+  --accent: #117678;
+  --masthead: #16374b;
+  --on-masthead: #eff8ff;
+  --on-action: #fff;
+  --ready: #205741;
+  --ready-bg: #def1e6;
+  --preparing: #164b69;
+  --preparing-bg: #dcecf6;
+  --attention: #734712;
+  --attention-bg: #f8ebd1;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #14232e;
+    --sheet: #1b2f3d;
+    --ink: #edf5f9;
+    --muted: #b6cad7;
+    --line: #526e80;
+    --action: #a7dafa;
+    --accent: #78cccb;
+    --masthead: #10202b;
+    --on-action: #112d40;
+    --ready: #b9efd1;
+    --ready-bg: #254637;
+    --preparing: #bae2fa;
+    --preparing-bg: #274c66;
+    --attention: #ffdd9b;
+    --attention-bg: #53411f;
+  }
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 body { margin: 0; color: var(--ink); background: var(--paper); font: 1rem/1.55 system-ui, sans-serif; }
-.frame { max-width: 67rem; padding-inline: clamp(1.1rem, 5vw, 3rem); margin-inline: auto; }
-main { padding-block: 2rem 5rem; }
-.masthead { color: white; background: var(--ink); border-bottom: .28rem solid #66aaa8; }
-.masthead .frame { padding-block: .8rem; }
-.wordmark { color: inherit; font: bold 1.45rem Georgia, serif; text-decoration: none; }
-h1 { margin: 0 0 1rem; font: 2.8rem/1.15 Georgia, serif; overflow-wrap: anywhere; }
-h2 { font-size: 1.2rem; margin-top: 0; }
+.frame { max-width: 67rem; padding-inline: clamp(1rem, 4vw, 3rem); margin-inline: auto; }
+main { padding-block: clamp(1.5rem, 5vw, 3rem) 4rem; }
+.masthead { color: var(--on-masthead); background: var(--masthead); border-bottom: 3px solid var(--accent); }
+.masthead .frame { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.75rem; }
+.masthead a { color: inherit; }
+.masthead a:focus-visible { outline-color: var(--on-masthead); }
+.wordmark { font: bold 1.65rem Georgia, serif; text-decoration: none; }
+h1, h2, h3, p { margin: 0; }
+h1 { font: clamp(2.15rem, 5vw, 3.25rem)/1.12 Georgia, serif; letter-spacing: -.025em; overflow-wrap: anywhere; }
+h2 { font-size: 1.2rem; line-height: 1.3; }
+h3 { font-size: 1rem; }
+p { max-width: 72ch; }
 a { color: var(--action); text-underline-offset: .22em; }
-a:focus-visible, button:focus-visible, textarea:focus-visible { outline: 3px solid #007f94; outline-offset: 3px; }
-.repositories { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--line); }
-.repositories li { padding: .8rem 0; border-bottom: 1px solid var(--line); }
-.repositories p, .description, .revision { color: var(--muted); margin: .2rem 0; }
-.repo-name, .revision, #sources { font-family: ui-monospace, monospace; overflow-wrap: anywhere; }
-.repo-name { font-weight: 650; }
-.revision, #sources { font-size: .86rem; }
-.back { margin-top: 0; }
-.repo-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 2rem; align-items: start; margin-top: 2rem; }
-.chat { border-top: 4px solid #66aaa8; background: var(--sheet); padding: 1.2rem; }
-form { margin-bottom: .55rem; }
-button, textarea { font: inherit; }
-button { padding: .35rem .7rem; color: var(--action); background: var(--sheet); border: 1px solid var(--action); cursor: pointer; }
-button:hover { color: white; background: var(--action); }
-button:disabled { opacity: .6; cursor: wait; }
-textarea { display: block; width: 100%; margin: .35rem 0 .65rem; border: 1px solid var(--line); padding: .45rem; color: var(--ink); resize: vertical; }
-.tags { display: flex; flex-wrap: wrap; gap: .35rem; padding: 0; list-style: none; }
-.tags li { border: 1px solid var(--line); padding: .05rem .45rem; }
-.answer { white-space: pre-wrap; overflow-wrap: anywhere; }
-#chat-status:empty, #sources:empty { display: none; }
-@media (max-width: 44rem) { .repo-layout { grid-template-columns: 1fr; gap: 1.4rem; } h1 { font-size: 2.2rem; } }
+:focus-visible { outline: 3px solid var(--action); outline-offset: 3px; }
+.intro, .description, .sync-time, #preparation, #chat-status { color: var(--muted); }
+.intro, .description { margin-top: .6rem; }
+.filters { display: grid; grid-template-columns: minmax(0, 1fr) minmax(8rem, 14rem) auto; gap: .75rem; align-items: end; margin-block: 1.5rem; }
+label { display: block; font-weight: 650; margin-bottom: .28rem; }
+button, input, select, textarea { font: inherit; }
+button, input, select, textarea { color: var(--ink); background: var(--sheet); border: 1px solid var(--line); border-radius: .35rem; min-height: 2.75rem; padding: .5rem .75rem; }
+input, select, textarea { width: 100%; }
+button { cursor: pointer; color: var(--action); font-weight: 650; }
+button:hover:not(:disabled) { border-color: var(--action); }
+button.primary { color: var(--on-action); background: var(--action); border-color: var(--action); padding-inline: 1.4rem; }
+button:disabled, textarea:disabled { opacity: .7; cursor: not-allowed; }
+textarea { display: block; resize: vertical; }
+.repositories { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; list-style: none; padding: 0; margin: 0; }
+.repo-card, .chat, .empty, .repo-files, .file-lines { background: var(--sheet); border: 1px solid var(--line); border-radius: .5rem; }
+.repo-card, .empty, .repo-files { padding: clamp(1rem, 2.5vw, 1.35rem); }
+.repo-card { display: grid; align-content: start; gap: .6rem; }
+.card-title { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: .55rem; }
+.repo-name, .file-list, .file-lines, .sources { font-family: ui-monospace, monospace; overflow-wrap: anywhere; }
+.badge { padding: .15rem .55rem; border-radius: .25rem; font-size: .83rem; font-weight: 700; white-space: nowrap; }
+.ready { color: var(--ready); background: var(--ready-bg); }
+.preparing { color: var(--preparing); background: var(--preparing-bg); }
+.attention { color: var(--attention); background: var(--attention-bg); }
+.sync-time, .sources { font-size: .85rem; }
+.repo-card p { color: var(--muted); overflow-wrap: anywhere; }
+.tags, .examples { display: flex; flex-wrap: wrap; gap: .45rem; }
+.tags { list-style: none; padding: 0; margin: 0; }
+.tags:empty, .sources:empty, #chat-status:empty, #message:empty { display: none; }
+.tags li { border: 1px solid var(--line); border-radius: 1rem; padding: .08rem .5rem; font-size: .85rem; overflow-wrap: anywhere; }
+.back { margin-bottom: .55rem; }
+.repo-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .45rem 1rem; align-items: start; }
+.repo-header .back, #repo-summary, #message { grid-column: 1 / -1; }
+.repo-header .tags { margin-top: .65rem; }
+.repo-menu { justify-self: end; }
+.repo-menu form { margin-top: .4rem; }
+summary { color: var(--action); cursor: pointer; font-weight: 650; }
+.chat { border-top: 4px solid var(--accent); margin: 1.5rem 0 1rem; padding: clamp(1rem, 3vw, 1.65rem); }
+.chat h2 { font: 1.65rem/1.2 Georgia, serif; }
+#preparation { margin: .55rem 0 .85rem; }
+progress { display: block; width: min(100%, 24rem); height: .75rem; margin-top: .45rem; accent-color: var(--accent); }
+fieldset { border: 0; padding: 0; margin: 0; min-inline-size: 0; }
+.examples { margin: .65rem 0; }
+.chip { min-height: 2.3rem; padding: .3rem .6rem; font-size: .88rem; font-weight: 550; }
+#stop { margin-top: .55rem; }
+#chat-status { margin-top: .65rem; }
+.turn { border-top: 1px solid var(--line); margin-top: 1rem; padding-top: 1rem; overflow-wrap: anywhere; }
+.turn h3, .answer { max-width: 72ch; white-space: pre-wrap; }
+.turn h3 { margin-bottom: .5rem; }
+.turn:has(.answer:empty) .sources { display: none; }
+.sources { padding-left: 1.25rem; margin-bottom: 0; }
+.empty { margin-top: 1rem; }
+.empty p, .repo-files h2, dl { margin-top: .6rem; }
+.repo-files[open] summary { margin-bottom: .8rem; }
+.readme, .file-lines { white-space: pre-wrap; overflow-wrap: anywhere; }
+.file-lines { padding: .75rem .75rem .75rem 3.2rem; }
+.file-lines li:target { background: var(--preparing-bg); color: var(--preparing); }
+dt { font-weight: 700; }
+dd { margin: 0 0 .9rem; }
+@media (max-width: 38rem) {
+  .repositories { grid-template-columns: 1fr; }
+  .filters { grid-template-columns: minmax(0, 1fr) auto; }
+  .filters > :first-child { grid-column: 1 / -1; }
+  .repo-header { display: block; }
+  .repo-menu { margin-top: .55rem; }
+}

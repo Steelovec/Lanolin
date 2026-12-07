@@ -19,6 +19,10 @@ Install a Rust toolchain with Cargo, rustfmt, and Clippy. The bundled SQLite and
 | `LANOLIN_LISTEN_ADDR` | Defaults to `127.0.0.1:7080`. |
 | `LANOLIN_DB_PATH` | Defaults to `data/lanolin/lanolin.db`. Put this in a private, persistent directory. |
 | `LANOLIN_TIMEOUT_SECONDS` | Defaults to 30. |
+| `LANOLIN_MAX_FILE_BYTES` | Maximum file size for preparation. Defaults to 131072 bytes (128 KiB). |
+| `LANOLIN_EMBEDDING_PARALLELISM` | Concurrent embedding requests during indexing. Defaults to 3. |
+| `LANOLIN_JOB_TIMEOUT_SECONDS` | Maximum time per background job attempt. Defaults to 720. |
+| `LANOLIN_CHAT_CHUNKS` | Maximum number of excerpts per question. Defaults to 4. |
 | `LANOLIN_MAX_INPUT_CHARS` | Description prompt character budget. Defaults to 6000. |
 
 Keep credentials in the process environment or private `.env`. Use the default loopback listener or expose it through a private, access-controlled proxy. Any user who can reach the UI can browse repositories accessible to the configured token.
@@ -36,7 +40,7 @@ set +a
 cargo run --manifest-path rust/app/Cargo.toml -- serve
 ```
 
-Open [the local UI](http://127.0.0.1:7080). Select a repository to queue descriptions and tags or request a pull-mirror sync. Use **Index files for chat** before asking about that commit. The UI shows job status and cites the indexed files. Temporary provider outages are retried automatically. After a new commit, use the actions again to index or generate metadata for it.
+Open [the local UI](http://127.0.0.1:7080). Lanolin prepares accessible repositories and updates the index after default-branch changes. Pick a repository and ask a question when chat is ready. Use **Refresh now** in the repository menu for an immediate check, or **Work queue** to see background jobs.
 
 `check-provider` and `describe PATH [--private]` also run as standalone commands. `propose` queues local metadata work for a running server to process. The former `apply` workflow that wrote descriptions and topics to Forgejo has been retired.
 

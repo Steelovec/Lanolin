@@ -127,10 +127,28 @@ ssh -NT -o ExitOnForwardFailure=yes \
 
 Open [Lanolin](http://127.0.0.1:7080/). The host's Tailscale DNS name and SSH listener were verified. Laptop authentication and the end-to-end tunnel are **unverified**. If port 7080 is in use on the laptop, use `127.0.0.1:17080:127.0.0.1:7080` in the forward and open `http://127.0.0.1:17080/`.
 
-1. Open a repository. For a pull mirror, click **Request mirror sync**. The app queues a refresh in Forgejo. You'll see **Mirror sync requested** once Forgejo accepts it. Refresh the repo page to check for a new commit. The token needs write permission on that mirror.
-2. Click **Index files for chat**. Wait for **File index ready** for the current commit. Click **Generate description and tags** to store metadata in Lanolin's database, then reload the page to see the description.
-3. Enter a question in the repo chat and click **Ask**. Look for streamed text and file/line citations beneath the answer. Index again after the branch advances.
-4. Watch **Repository actions** for queued, working, ready, or failed states. Temporary provider failures return jobs to the queue. Use the user journal to diagnose process or worker errors. The UI shows job status even when the journal has no per-job entry.
+Lanolin checks accessible repositories at startup and every 30 seconds. When it sees a new default-branch commit, it prepares the description, tags, and search index in the background. The home page shows progress and the Git host's last mirror sync time when available. Choose a repository and ask a question once the box becomes available. The file links under the answer open the cited revision and line.
+
+Open the repository menu and choose **Refresh now** to check the branch, reindex, and retry failed preparation. On a pull mirror, this also requests a sync from the Git host. That request needs write permission on the mirror. Lanolin discovers the updated commit on a later check after the host finishes syncing. Embeddings for unchanged Git blobs are reused when the prior tree is available.
+
+Use [Work queue](http://127.0.0.1:7080/status) for queued jobs, the jobs currently running, and the average indexing time per file since Lanolin started. The journal records job kind, outcome, duration, and file count. A failed operation may offer a **Details** fold-out. The journal retains the technical job result across service restarts.
+
+| Optional setting | Default | Effect |
+| --- | --- | --- |
+| `LANOLIN_MAX_FILE_BYTES` | 131072 | Skip files larger than 128 KiB. |
+| `LANOLIN_EMBEDDING_PARALLELISM` | 3 | Run up to three requests at a time, with up to eight excerpts per request. |
+| `LANOLIN_JOB_TIMEOUT_SECONDS` | 720 | Limit the duration of a job attempt. Temporary failures get up to three attempts with backoff. |
+| `LANOLIN_CHAT_CHUNKS` | 4 | Retrieve up to four excerpts, capped at 700 characters per excerpt. |
+
+Ollama metadata requests disable reasoning with `reasoning_effort: none` and include Qwen3's `/no_think` switch. Lanolin strips any remaining thinking blocks before it validates JSON. [Ollama compatibility](https://docs.ollama.com/api/openai-compatibility) · [Qwen3 thinking modes](https://qwenlm.github.io/blog/qwen3/)
+
+### Apply this update on HAL-9k
+
+1. Build Lanolin with the command above. Restart the active user unit or run the start command if it is stopped.
+2. Open the home page and **Work queue**. Pick a repository with text files and wait for preparation. Ask a question and follow a citation to verify the configured Ollama instance and Git host together.
+3. To verify mirror refresh, choose **Refresh now** on a test pull mirror. Check the last sync time and confirm that a new default-branch revision is prepared automatically. The live mirror refresh depends on the token's write permission.
+
+The defaults work with the existing service environment and Lanolin database. Set an optional override in the ignored `.env` and restart Lanolin to apply it.
 
 ## Backups and restore
 
@@ -202,7 +220,7 @@ Stop the Lanolin unit and point `LANOLIN_DB_PATH` in the private configuration a
 1. On HAL-9k, confirm Forgejo health and token HTTP 200. If port 3000 is down, reconnect the existing forward with `ssh -NT -o ExitOnForwardFailure=yes -L 127.0.0.1:3000:127.0.0.1:3000 lanolin@lanolin`.
 2. Run the provider smoke test and confirm it returns `PASS`. Check the chat and embedding model inventory if it fails.
 3. Build Lanolin, start the unit, and confirm `/health` returns HTTP 200.
-4. Open the laptop tunnel. Select a repository, click **Index files for chat**, and ask a question when the index is ready.
+4. Open the laptop tunnel. Select a repository and ask a question when its chat box becomes available.
 5. Check the job status and journal. Schedule a maintenance window and an isolated restore test before relying on backups.
 
 ## Troubleshooting
@@ -213,6 +231,6 @@ Stop the Lanolin unit and point `LANOLIN_DB_PATH` in the private configuration a
 | Forgejo HTTP 401 or 403 | Check whether the token is set in the service's environment. Verify the token and its repository and account permissions in Forgejo. |
 | Provider smoke test returns `FAIL` | Check Ollama model availability. Retry after the model starts, then review the provider timeout setting if the failure persists. |
 | Laptop tunnel cannot bind | Pick a free laptop-side port such as 17080. Keep the remote port at 7080. |
-| File index stays queued or chat asks for indexing | Check Ollama and its embedding model. Verify the active commit and queue indexing for that commit. |
+| Preparation stops or chat stays disabled | Read the repository status and its **Details**. Check **Work queue**, Ollama, and the embedding model. After resolving the reported problem, choose **Refresh now**. |
 | Mirror job fails | Confirm the repository is a pull mirror and the token has write access. Consult the Forgejo logs on the VM. |
 | Backup cannot open its destination | Confirm the directory exists and is writable on the Compose host and lives outside its `data/` tree. |

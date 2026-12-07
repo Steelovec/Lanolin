@@ -10,10 +10,10 @@
 
 ## Metadata and chat
 
-1. Lanolin reads a repository and resolves its default branch to a commit. Queue entries for metadata and indexing carry that commit, and local cache entries are scoped to repository identity and commit.
+1. Lanolin polls accessible repositories in the background and resolves their default branches to commits. Queue entries for metadata and indexing carry that commit, and local cache entries are scoped to repository identity and commit.
 2. A worker claims a job in SQLite and reads repository content at the recorded commit. For metadata, it asks the AI provider for typed JSON and retries invalid output once. Temporary connection, rate-limit, and server failures return the job to the queue with backoff.
-3. For indexing, the worker stores embeddings and path and line ranges. The retrieval query filters by repository, commit, and embedding model, then scores the remaining chunks with sqlite-vec cosine distance.
+3. For indexing, the worker batches embeddings and copies cached chunks for unchanged Git blobs. It stores file paths and line ranges. The retrieval query filters by repository, commit, and embedding model, then scores the remaining chunks with sqlite-vec cosine distance.
 4. The chat endpoint verifies repository access and privacy, retrieves excerpts, and streams citations and answer text over server-sent events.
-5. The mirror worker sends only an explicit pull-mirror sync request. AI descriptions and tags are never written back to the Git host.
+5. The mirror worker sends an explicit pull-mirror sync request when a user chooses Refresh now for a pull mirror. Lanolin observes the changed default-branch commit on a later check. AI descriptions and tags are never written back to the Git host.
 
 The [setup guide](SETUP.md) covers the Git services. The [README](../README.md) covers Lanolin configuration and operation.

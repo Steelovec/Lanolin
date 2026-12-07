@@ -1,5 +1,5 @@
 use std::{
-    collections::HashMap,
+    collections::{HashMap, HashSet},
     sync::{Arc, Mutex, MutexGuard, PoisonError},
     time::{Duration, Instant, SystemTime, UNIX_EPOCH},
 };
@@ -139,44 +139,53 @@ impl Library {
         &self,
         connection: &mut sqlx::SqliteConnection,
         repo: &Repository,
-        sha: Option<&str>,
-        retry_failed: bool,
+        head: Option<&Commit>,
+        refresh: bool,
     ) -> Result<(), WorkError> {
-        db::record_repository(connection, &repo.full_name, repo.id, sha).await?;
-        if let Some(sha) = sha
+        db::record_repository(
+            connection,
+            &repo.full_name,
+            repo.id,
+            head.map(|commit| commit.sha.as_str()),
+        )
+        .await?;
+        if let Some(head) = head
             && self.ai.check_privacy(repo.private).is_ok()
         {
             sqlx::query(
                 "INSERT INTO jobs(full_name, commit_sha, kind, available_at)
-                 SELECT full_name, head_sha, 'metadata', ? FROM repositories
-                 WHERE full_name = ? AND host_id = ? AND head_sha = ?
+                 SELECT full_name, head_sha, 'metadata', coalesce(min(unixepoch(?4), ?5), ?5)
+                 FROM repositories WHERE full_name = ?1 AND host_id = ?2 AND head_sha = ?3
                  UNION ALL
-                 SELECT full_name, head_sha, 'index', ? FROM repositories
-                 WHERE full_name = ? AND host_id = ? AND head_sha = ? AND NOT EXISTS (
-                     SELECT 1 FROM indexed_commits WHERE full_name = ? AND commit_sha = ? AND model = ?
-                 )
+                 SELECT full_name, head_sha, 'index', coalesce(min(unixepoch(?4), ?5), ?5)
+                 FROM repositories WHERE full_name = ?1 AND host_id = ?2 AND head_sha = ?3
+                 AND (?7 OR NOT EXISTS (
+                     SELECT 1 FROM indexed_commits WHERE full_name = ?1 AND commit_sha = ?3 AND model = ?6
+                 ))
                  ON CONFLICT(full_name, commit_sha, kind) DO UPDATE SET
                     state = 'queued', attempts = 0, available_at = excluded.available_at
                  WHERE (jobs.kind = 'index' AND jobs.state = 'done')
-                    OR (jobs.state = 'failed' AND ?)",
+                    OR (jobs.state = 'failed' AND ?7)",
             )
-            .bind(now()).bind(&repo.full_name).bind(repo.id).bind(sha)
-            .bind(now()).bind(&repo.full_name).bind(repo.id).bind(sha)
-            .bind(&repo.full_name).bind(sha).bind(self.ai.embedding_model())
-            .bind(retry_failed)
+            .bind(&repo.full_name).bind(repo.id).bind(&head.sha)
+            .bind(head.date()).bind(now()).bind(self.ai.embedding_model()).bind(refresh)
             .execute(&mut *connection).await.map_err(DbError::from)?;
         }
         Ok(())
     }
 
     pub async fn refresh(&self, name: &str) -> Result<(), WorkError> {
-        let (repo, sha) = self.current(name).await?;
+        let repo = self.git.repository(name).await?;
+        if repo.full_name != name {
+            return Err(WorkError::Identity);
+        }
+        let head = self.head(&repo).await?;
         let mut transaction = self
             .db
             .begin_with("BEGIN IMMEDIATE")
             .await
             .map_err(DbError::from)?;
-        self.observe(&mut transaction, &repo, sha.as_deref(), true)
+        self.observe(&mut transaction, &repo, head.as_ref(), true)
             .await?;
         if repo.mirror {
             jobs::request_mirror_on(&mut transaction, name, now()).await?;
@@ -188,7 +197,7 @@ impl Library {
 
     pub async fn discover(&self) -> Result<(), WorkError> {
         let repos = self.git.list_repos().await?;
-        let mut heads: Vec<_> = stream::iter(repos)
+        let heads: Vec<_> = stream::iter(repos)
             .map(|repo| async move {
                 let head = self.head(&repo).await;
                 (repo, head)
@@ -196,15 +205,6 @@ impl Library {
             .buffer_unordered(6)
             .collect()
             .await;
-        heads.sort_by(|(_, a), (_, b)| {
-            fn date(head: &Result<Option<Commit>, WorkError>) -> &str {
-                head.as_ref()
-                    .ok()
-                    .and_then(Option::as_ref)
-                    .map_or("", Commit::date)
-            }
-            date(a).cmp(date(b))
-        });
         let mut transaction = self
             .db
             .begin_with("BEGIN IMMEDIATE")
@@ -214,13 +214,8 @@ impl Library {
         for (repo, head) in heads {
             match head {
                 Ok(head) => {
-                    self.observe(
-                        &mut transaction,
-                        &repo,
-                        head.as_ref().map(|commit| commit.sha.as_str()),
-                        false,
-                    )
-                    .await?;
+                    self.observe(&mut transaction, &repo, head.as_ref(), false)
+                        .await?;
                     checked.push((repo.id, now()));
                 }
                 Err(error) => eprintln!("Repository head check failed: {error}"),
@@ -333,7 +328,12 @@ impl Library {
         tree.retain(|entry| supported(entry, self.max_file_bytes));
         tree.sort_by(|left, right| left.path.cmp(&right.path));
         let readme = if let Some(entry) = tree.iter().find(|entry| is_readme(&entry.path)) {
-            String::from_utf8_lossy(&self.git.file(name, sha, &entry.path).await?).into_owned()
+            self.git
+                .file_up_to(name, sha, &entry.path, self.max_file_bytes)
+                .await?
+                .and_then(|bytes| String::from_utf8(bytes).ok())
+                .filter(|text| indexable_text(text))
+                .unwrap_or_default()
         } else {
             String::new()
         };
@@ -375,26 +375,37 @@ impl Library {
         let name = &job.full_name;
         let sha = &job.commit_sha;
         let model = self.ai.embedding_model();
-        if retrieval::indexed(&self.db, name, sha, model, repo.id).await? {
-            return Ok(());
-        }
         let tree = index_entries(self.git.tree(name, sha).await?, self.max_file_bytes);
         self.index_progress(job, |progress| progress.files = tree.len());
-        let previous = retrieval::previous_index(&self.db, name, model, repo.id).await?;
+        let previous = if retrieval::indexed(&self.db, name, sha, model, repo.id).await? {
+            Some(sha.clone())
+        } else {
+            retrieval::previous_index(&self.db, name, model, repo.id).await?
+        };
         let mut previous_hashes = HashMap::new();
         if let Some(previous) = &previous {
-            match self.git.tree(name, previous).await {
-                Ok(tree) => {
-                    previous_hashes.extend(
-                        index_entries(tree, self.max_file_bytes)
-                            .into_iter()
-                            .filter_map(|entry| Some((entry.path, entry.sha?))),
-                    );
+            let previous_tree = if previous == sha {
+                tree.clone()
+            } else {
+                match self.git.tree(name, previous).await {
+                    Ok(tree) => index_entries(tree, self.max_file_bytes),
+                    // A force-push can make the old tree unreachable.
+                    Err(HostError::Status(reqwest::StatusCode::NOT_FOUND)) => Vec::new(),
+                    Err(error) => return Err(error.into()),
                 }
-                // A force-push can make the old tree unreachable.
-                Err(HostError::Status(reqwest::StatusCode::NOT_FOUND)) => {}
-                Err(error) => return Err(error.into()),
-            }
+            };
+            let cached: HashSet<_> = retrieval::cached_files(&self.db, name, previous, model)
+                .await?
+                .into_iter()
+                .filter(|(_, first_chunk, _)| indexable_text(first_chunk))
+                .map(|(path, _, _)| path)
+                .collect();
+            previous_hashes.extend(
+                previous_tree
+                    .into_iter()
+                    .filter(|entry| cached.contains(&entry.path))
+                    .filter_map(|entry| Some((entry.path, entry.sha?))),
+            );
         }
         let mut sources = Vec::new();
         let mut unchanged = Vec::new();
@@ -409,10 +420,13 @@ impl Library {
                 unchanged.push(entry.path);
                 continue;
             }
-            let raw = self.git.file(name, sha, &entry.path).await?;
-            if raw.len() > self.max_file_bytes {
+            let Some(raw) = self
+                .git
+                .file_up_to(name, sha, &entry.path, self.max_file_bytes)
+                .await?
+            else {
                 continue;
-            }
+            };
             let Ok(text) = std::str::from_utf8(&raw) else {
                 continue;
             };
@@ -420,7 +434,7 @@ impl Library {
                 continue;
             }
             let text = self.redact(text);
-            let lines: Vec<_> = text.lines().take(240).collect();
+            let lines: Vec<_> = text.lines().collect();
             for (index, lines) in lines.chunks(30).enumerate() {
                 let content = lines.join("\n").chars().take(1800).collect::<String>();
                 if content.trim().is_empty() {
@@ -475,8 +489,13 @@ impl Library {
         if current != Some(repo.id) {
             return Err(WorkError::Identity);
         }
-        retrieval::store(&mut transaction, name, sha, model, chunks).await?;
-        if let Some(previous) = previous {
+        let keep = if previous.as_deref() == Some(sha) {
+            unchanged.as_slice()
+        } else {
+            &[]
+        };
+        retrieval::store(&mut transaction, name, sha, model, chunks, keep).await?;
+        if let Some(previous) = previous.filter(|previous| previous != sha) {
             for path in unchanged {
                 retrieval::reuse_file(&mut transaction, name, &previous, sha, model, &path).await?;
             }
@@ -580,7 +599,6 @@ fn index_entries(mut tree: Vec<Entry>, max_bytes: usize) -> Vec<Entry> {
     tree.sort_by(|left, right| {
         (!is_readme(&left.path), &left.path).cmp(&(!is_readme(&right.path), &right.path))
     });
-    tree.truncate(40);
     tree
 }
 
@@ -664,6 +682,15 @@ pub(crate) fn supported(entry: &Entry, max_bytes: usize) -> bool {
                         | "php"
                         | "css"
                         | "html"
+                        | "toml"
+                        | "yaml"
+                        | "yml"
+                        | "json"
+                        | "xml"
+                        | "swift"
+                        | "kt"
+                        | "cs"
+                        | "vue"
                 )
             }))
 }

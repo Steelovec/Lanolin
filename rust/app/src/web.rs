@@ -275,7 +275,7 @@ struct QueueStatus {
 async fn queue_status(State(library): State<Arc<Library>>) -> Result<Html<String>, WebError> {
     let rows: Vec<(String, String, String)> = sqlx::query_as(
         "SELECT kind, jobs.full_name, state FROM jobs JOIN repositories USING(full_name)
-         WHERE state IN ('queued', 'running') AND (kind = 'mirror' OR commit_sha = head_sha)
+         WHERE state = 'running' OR (state = 'queued' AND (kind = 'mirror' OR commit_sha = head_sha))
          ORDER BY kind, id",
     )
     .fetch_all(&library.db)
@@ -685,12 +685,13 @@ async fn files(
     });
     tree.sort_by(|left, right| left.path.cmp(&right.path));
     let readme = if let Some(entry) = tree.iter().find(|entry| is_readme(&entry.path)) {
-        let bytes = library.git.file(&name, &sha, &entry.path).await?;
-        if bytes.len() <= library.max_file_bytes {
-            library.redact(std::str::from_utf8(&bytes).unwrap_or_default())
-        } else {
-            String::new()
-        }
+        library
+            .git
+            .file_up_to(&name, &sha, &entry.path, library.max_file_bytes)
+            .await?
+            .and_then(|bytes| String::from_utf8(bytes).ok())
+            .map(|text| library.redact(&text))
+            .unwrap_or_default()
     } else {
         String::new()
     };
@@ -730,10 +731,11 @@ async fn file(
     {
         return Err(WebError::NotFound);
     }
-    let bytes = library.git.file(&name, &sha, &path).await?;
-    if bytes.len() > library.max_file_bytes {
-        return Err(WebError::NotFound);
-    }
+    let bytes = library
+        .git
+        .file_up_to(&name, &sha, &path, library.max_file_bytes)
+        .await?
+        .ok_or(WebError::NotFound)?;
     let text = std::str::from_utf8(&bytes).map_err(|_| WebError::NotFound)?;
     render(File {
         repo_url: repository_path(&name).map_err(|_| WebError::NotFound)?,
