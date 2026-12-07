@@ -1,0 +1,4 @@
+{"name":"provider_invalid_kind","args":["check-provider"],"env":{"LANOLIN_PROVIDER":"fixture-invalid"}}
+{"name":"provider_missing_key","args":["check-provider"],"env":{"LANOLIN_PROVIDER":"api","LANOLIN_BASE_URL":"https://provider.test/v1","LANOLIN_MODEL":"fixture-model","LANOLIN_API_KEY":""}}
+{"name":"host_missing_token","args":["propose"],"env":{"FORGEJO_TOKEN":""}}
+{"name":"host_invalid_url","args":["apply"],"env":{"FORGEJO_URL":"https://forgejo.test:invalid","FORGEJO_TOKEN":"fixture-token"}}

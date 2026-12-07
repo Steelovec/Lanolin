@@ -1,0 +1,24 @@
+{
+  "schema": "rust-anything-cases/1",
+  "original": {
+    "runtime": "python3 Python 3.12.3"
+  },
+  "cases": {
+    "host-invalid-url": {
+      "digest": "053e4c0c9916a24220b168c7c603540373fbbb37dd7ed137ee52ac5d41b84d87",
+      "wild": []
+    },
+    "host-missing-token": {
+      "digest": "c8ebad54a505df01b7d706443e93462c3c7ac83d22c30a9b8509fcf0b70b462c",
+      "wild": []
+    },
+    "provider-invalid-kind": {
+      "digest": "6ca0e7c7c655b3a99943f45e2cd4edeccb32ceb5c172926720248b0f784d1c83",
+      "wild": []
+    },
+    "provider-missing-key": {
+      "digest": "1282a6bab8c867d9fd38378205a995947c53277c2ecb9db92b737ba76c61dba4",
+      "wild": []
+    }
+  }
+}

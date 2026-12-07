@@ -4,6 +4,8 @@
 
 - Use `docs/PLAN.md` for the inventory and progress log as requested in the latest migration instructions. Work and commit on `rust-port`.
 - Treat SQLite, job scheduling, and the web UI as new Lanolin behavior. The SQLite stores owned by Forgejo and Gitea Mirror are outside the migration.
+- Use specification-based Rust tests for SQLite migrations and the new mirror job, as confirmed during the port. The other existing deterministic behavior keeps its Rust Anything comparison.
+- Run the configuration gate through a small adapter around the existing validators. The bridge cannot translate the settings classes directly. Pass fixture maps explicitly and keep keys and tokens out of successful output. The intermediate CLI checks argument-free command configuration in Rust and retains Python fallback for subsequent command work.
 - Keep `FORGEJO_URL`, `FORGEJO_TOKEN`, and the existing AI env names as the starting configuration contract. Default the web listener to loopback and use a separate Lanolin SQLite file.
 - Key metadata and retrieval by repository full name and commit. Use fixture credentials and mock services to characterize the original behavior.
 - The Rust service will keep AI metadata local. An explicit pull mirror sync requests a refresh from the Git host. Legacy `apply` tests that expect description/topic mutations describe a different contract and cannot prove that the local-only Rust behavior is equivalent.

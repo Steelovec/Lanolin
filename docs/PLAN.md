@@ -1,8 +1,8 @@
 # Lanolin plan
 
-- Done — Part 0 setup and Part 1 inventory. Python baseline passes 41 tests.
-- In progress — Part 2 configuration gate.
-- Next — Resolve the source gap for the SQLite and mirror job gates before advancing to those units.
+- Done — Setup, Python inventory (41 tests), and the configuration port (247 recorded cases plus the gate's held-out checks). The wired CLI matches all four configuration replay cases.
+- In progress — Part 2 SQLite schema and migration tests.
+- Next — Test the new mirror job against its specification, then gate the existing Git host behavior.
 - Use `( )` for open steps and `(x)` for completed steps.
 
 ## Rust port

@@ -1,0 +1,30 @@
+{"fn": "validate_config", "args": ["provider", {"LANOLIN_BASE_URL": "https://provider.test/v1/", "LANOLIN_MODEL": "test-model"}]}
+{"fn": "validate_config", "args": ["provider", {"LANOLIN_BASE_URL": "https://provider.test/v1/", "LANOLIN_MODEL": "model-fixture-key", "LANOLIN_PROVIDER": " API ", "LANOLIN_API_KEY": "fixture-key", "LANOLIN_ALLOW_PRIVATE_TO_REMOTE": " True "}]}
+{"fn": "validate_config", "args": ["provider", {"LANOLIN_BASE_URL": "http://localhost:11434/v1", "LANOLIN_MODEL": "test-model", "LANOLIN_TIMEOUT_SECONDS": "1.5", "LANOLIN_MAX_INPUT_CHARS": "100"}]}
+{"fn": "validate_config", "args": ["provider", {"LANOLIN_BASE_URL": "https://provider.test/v1/", "LANOLIN_MODEL": "test-model", "LANOLIN_PROVIDER": "other"}]}
+{"fn": "validate_config", "args": ["provider", {"LANOLIN_BASE_URL": "https://provider.test/v1/", "LANOLIN_MODEL": "test-model", "LANOLIN_PROVIDER": "api"}]}
+{"fn": "validate_config", "args": ["provider", {"LANOLIN_BASE_URL": "http://provider.test/v1", "LANOLIN_MODEL": "test-model", "LANOLIN_PROVIDER": "api"}]}
+{"fn": "validate_config", "args": ["provider", {"LANOLIN_BASE_URL": "https://provider.test/v1/", "LANOLIN_MODEL": "test-model", "LANOLIN_API_KEY": "fixture-key"}]}
+{"fn": "validate_config", "args": ["provider", {"LANOLIN_BASE_URL": "https://provider.test/v1/", "LANOLIN_MODEL": "test-model", "LANOLIN_PROVIDER": "api", "LANOLIN_API_KEY": "fixture key"}]}
+{"fn": "validate_config", "args": ["provider", {"LANOLIN_BASE_URL": "https://user:fixture-key@provider.test/v1", "LANOLIN_MODEL": "test-model"}]}
+{"fn": "validate_config", "args": ["provider", {"LANOLIN_BASE_URL": "https://[::1]:11434/v1", "LANOLIN_MODEL": "test-model"}]}
+{"fn": "validate_config", "args": ["provider", {"LANOLIN_BASE_URL": "HTTPS://PROVIDER.TEST:443/v1/", "LANOLIN_MODEL": "test-model"}]}
+{"fn": "validate_config", "args": ["provider", {"LANOLIN_BASE_URL": "https://provider.test/v1?query", "LANOLIN_MODEL": "test-model"}]}
+{"fn": "validate_config", "args": ["provider", {"LANOLIN_BASE_URL": "https://provider.test/v1#fragment", "LANOLIN_MODEL": "test-model"}]}
+{"fn": "validate_config", "args": ["provider", {"LANOLIN_BASE_URL": "https://provider.test/v1 bad", "LANOLIN_MODEL": "test-model"}]}
+{"fn": "validate_config", "args": ["provider", {"LANOLIN_BASE_URL": "https://provider.test:invalid", "LANOLIN_MODEL": "test-model"}]}
+{"fn": "validate_config", "args": ["provider", {"LANOLIN_BASE_URL": "https://provider.test/v1/", "LANOLIN_MODEL": ""}]}
+{"fn": "validate_config", "args": ["provider", {"LANOLIN_BASE_URL": "https://provider.test/v1/", "LANOLIN_MODEL": "\u04dc \ud83d\udc11"}]}
+{"fn": "validate_config", "args": ["provider", {"LANOLIN_BASE_URL": "https://provider.test/v1/", "LANOLIN_MODEL": "bad\nmodel"}]}
+{"fn": "validate_config", "args": ["provider", {"LANOLIN_BASE_URL": "https://provider.test/v1/", "LANOLIN_MODEL": "test-model", "LANOLIN_TIMEOUT_SECONDS": "inf"}]}
+{"fn": "validate_config", "args": ["provider", {"LANOLIN_BASE_URL": "https://provider.test/v1/", "LANOLIN_MODEL": "test-model", "LANOLIN_TIMEOUT_SECONDS": "0"}]}
+{"fn": "validate_config", "args": ["provider", {"LANOLIN_BASE_URL": "https://provider.test/v1/", "LANOLIN_MODEL": "test-model", "LANOLIN_TIMEOUT_SECONDS": " 3_0.5 "}]}
+{"fn": "validate_config", "args": ["provider", {"LANOLIN_BASE_URL": "https://provider.test/v1/", "LANOLIN_MODEL": "test-model", "LANOLIN_MAX_INPUT_CHARS": "0"}]}
+{"fn": "validate_config", "args": ["provider", {"LANOLIN_BASE_URL": "https://provider.test/v1/", "LANOLIN_MODEL": "test-model", "LANOLIN_MAX_INPUT_CHARS": " 6_000 "}]}
+{"fn": "validate_config", "args": ["provider", {"LANOLIN_BASE_URL": "https://provider.test/v1/", "LANOLIN_MODEL": "test-model", "LANOLIN_ALLOW_PRIVATE_TO_REMOTE": "maybe"}]}
+{"fn": "validate_config", "args": ["host", {"FORGEJO_URL": "https://forgejo.test/prefix/", "FORGEJO_TOKEN": "fixture-token"}]}
+{"fn": "validate_config", "args": ["host", {"FORGEJO_URL": "https://forgejo.test/", "FORGEJO_TOKEN": "bad token"}]}
+{"fn": "validate_config", "args": ["host", {"FORGEJO_URL": "https://forgejo.test/fixture-token", "FORGEJO_TOKEN": "fixture-token"}]}
+{"fn": "validate_config", "args": ["host", {"FORGEJO_URL": "https://forgejo.test/", "FORGEJO_TOKEN": ""}]}
+{"fn": "validate_config", "args": ["host", {"FORGEJO_URL": "https://forgejo.test?token=fixture-token", "FORGEJO_TOKEN": "fixture-token"}]}
+{"fn": "validate_config", "args": ["host", {"FORGEJO_URL": "https://forgejo.test:bad", "FORGEJO_TOKEN": "fixture-token"}]}

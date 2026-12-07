@@ -1,0 +1,5 @@
+bin.name = "lanolin"
+args = ["check-provider"]
+env.add.LANOLIN_PROVIDER = "fixture-invalid"
+status.code = 1
+fs.sandbox = true

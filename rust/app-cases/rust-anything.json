@@ -1,0 +1,15 @@
+{
+  "schema": "rust-anything/app-cases@1",
+  "name": "lanolin",
+  "run": [
+    "python3",
+    "app/port_cli.py"
+  ],
+  "timeout_secs": 30,
+  "recorded": [
+    "provider-invalid-kind",
+    "provider-missing-key",
+    "host-missing-token",
+    "host-invalid-url"
+  ]
+}

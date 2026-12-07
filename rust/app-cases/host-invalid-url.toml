@@ -1,0 +1,6 @@
+bin.name = "lanolin"
+args = ["apply"]
+env.add.FORGEJO_TOKEN = "fixture-token"
+env.add.FORGEJO_URL = "https://forgejo.test:invalid"
+status.code = 1
+fs.sandbox = true

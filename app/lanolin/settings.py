@@ -81,3 +81,23 @@ class Settings:
 
     def redact(self, text: str) -> str:
         return text.replace(self.api_key, "[redacted]") if self.api_key else text
+
+
+def validate_config(kind: str, env: dict[str, str]) -> dict:
+    """Expose the real validators to the port recorder without process credentials."""
+    if env is None:
+        env = {}
+    if kind == "host":
+        from lanolin.forgejo import ForgejoSettings
+
+        settings = ForgejoSettings.from_env(env)
+        return {"url": settings.url}
+    settings = Settings.from_env(env)
+    return {
+        "provider": settings.provider,
+        "base_url": settings.base_url,
+        "model": settings.redact(settings.model),
+        "timeout_seconds": settings.timeout_seconds,
+        "max_input_chars": settings.max_input_chars,
+        "allow_private_to_remote": settings.allow_private_to_remote,
+    }

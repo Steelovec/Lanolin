@@ -4,3 +4,7 @@
 __pycache__/
 .pytest_cache/
 proposals.json
+/rust/.app-record/
+/rust/.rust-anything/
+/rust/audit.jsonl
+/rust/app-cases/replay-report.md

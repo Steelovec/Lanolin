@@ -1,0 +1,8 @@
+bin.name = "lanolin"
+args = ["check-provider"]
+env.add.LANOLIN_API_KEY = ""
+env.add.LANOLIN_BASE_URL = "https://provider.test/v1"
+env.add.LANOLIN_MODEL = "fixture-model"
+env.add.LANOLIN_PROVIDER = "api"
+status.code = 1
+fs.sandbox = true

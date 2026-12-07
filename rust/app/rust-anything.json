@@ -1,0 +1,23 @@
+{
+  "schema": "rust-anything/front-door@1",
+  "name": "lanolin",
+  "commands": [
+    "apply",
+    "check-provider",
+    "describe",
+    "propose"
+  ],
+  "units": [
+    {
+      "name": "settings",
+      "crate": "settings-rs",
+      "path": "../settings-rs",
+      "commands": [
+        "check-provider",
+        "propose",
+        "apply"
+      ],
+      "switch": "RUST_ANYTHING_UNIT_SETTINGS"
+    }
+  ]
+}

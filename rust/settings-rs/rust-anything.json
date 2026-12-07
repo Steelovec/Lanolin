@@ -1,0 +1,51 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "app/lanolin/settings.py",
+  "language": "python",
+  "kind": "pyo3",
+  "crate_name": "settings-rs",
+  "exports": [
+    {
+      "name": "validate_config",
+      "file": "app/lanolin/settings.py",
+      "line": 86,
+      "params": [
+        {
+          "name": "kind",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "env",
+          "ts_type": "Record<string, string>",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "dict",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "ConfigError",
+      "file": "app/lanolin/settings.py",
+      "line": 9,
+      "reason": "class: inherits from ValueError"
+    },
+    {
+      "name": "Settings",
+      "file": "app/lanolin/settings.py",
+      "line": 14,
+      "reason": "class: `@classmethod` method `from_env`, decorated with `@dataclass`, public class attribute `allow_private_to_remote`, public class attribute `api_key`, public class attribute `base_url`, public class attribute `max_input_chars`, public class attribute `model`, public class attribute `provider`, public class attribute `timeout_seconds`"
+    }
+  ],
+  "messages": true,
+  "end_state": "scaffold"
+}
