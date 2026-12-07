@@ -1,14 +1,61 @@
 # Lanolin plan
 
-- Current work covers the Rust port. The infrastructure and Python app phases below track the existing deployment and live checks.
+- Done — Part 0 setup and Part 1 inventory. Python baseline passes 41 tests.
+- In progress — Part 2 configuration gate.
+- Next — Resolve the source gap for the SQLite and mirror job gates before advancing to those units.
 - Use `( )` for open steps and `(x)` for completed steps.
 
 ## Rust port
 
 - (x) Part 0 — Verify the toolchain, register Rust Anything with Codex, install the Rust skills, and document the conventions.
-- ( ) Part 1 — Inventory the Python app and write `PORT_PLAN.md` without changing the app.
+- (x) Part 1 — Inventory the Python app and plan the port without changing the app. This section is the port plan.
 - ( ) Part 2 — Gate configuration, SQLite schema and migrations, mirror job, and the Gitea-compatible client in that order. Wire each unit after its gate passes.
 - ( ) Part 3 — Hand-port the Git host interface, web UI, and AI features with unit tests.
+
+### Python baseline
+
+The Lanolin app is a Python 3.12 CLI. The web UIs in Compose belong to Forgejo and Gitea Mirror. From `app/`, install `requirements.txt` in a Python environment, then run `python -m lanolin --help` or `python -m pytest`. The commands are `describe PATH [--private]`, `check-provider`, `propose`, and `apply`.
+
+`rust-anything analyze . --lang python` found one Python package and one caution-rated PyO3 unit, `app/lanolin/`, spanning nine modules and four test files. The analyzer linked zero tests to the unit. The actual suite collected and passed 41.
+
+| Module | Responsibility |
+| --- | --- |
+| `__init__`, `__main__` | Package marker and module entry point. |
+| `cli` | Argument parsing, command dispatch, JSON stdout, safe stderr, timing. |
+| `settings` | Provider, URL, printable model and key, numeric limits, privacy opt-in, redaction. |
+| `project` | Walk local files, skip noise and symlinks, read the root README, prioritize manifests, summarize languages. |
+| `providers` | Provider protocol and OpenAI-compatible client, transport retry and sanitized errors. |
+| `describe` | Budget and delimit untrusted context, validate generated metadata, retry invalid JSON once, infer confidence. |
+| `forgejo` | Host settings, owner/name encoding, authenticated reads, paginated lists and trees, commit-pinned README, metadata writes. |
+| `review` | Atomic proposal files, dry run and review, identity and stale-data checks, resumable description/topic updates. |
+
+### Storage
+
+Python stores proposals in `proposals.json`. Its root has `forgejo_url` and `proposals[]`. Each proposal has `repo`, `repo_id`, `old_description`, `old_topics[]`, and `new` with `description`, `tags[]`, and `confidence`. The default path is relative to the CLI working directory. Python creates the file with mode 0600 and atomically swaps it into place.
+
+Lanolin has no current SQLite schema or migrations. Forgejo and Gitea Mirror own their separate SQLite stores under `data/`. Proposed Lanolin-owned tables are `repositories(full_name PK, host_id, head_sha)`, `metadata(full_name FK, commit_sha, description, tags_json, PRIMARY KEY(full_name, commit_sha))`, and `jobs(id PK, full_name FK, commit_sha, kind, attempts, available_at, lease_until, state)` with a unique job identity on `(full_name, commit_sha, kind)`. Retrieval adds `chunks(id PK, full_name FK, commit_sha, path, line_start, line_end, content)` and a sqlite-vec virtual table keyed by chunk ID. SQLx migrations create these tables in a separate Lanolin database. Migration tests should open a fresh database and reopen it to verify idempotence.
+
+### External calls and configuration
+
+- Python sends `POST {LANOLIN_BASE_URL}/chat/completions` to Ollama or the hosted provider. Only the hosted provider uses the bearer API key. Model output, timing, and network outcomes vary.
+- Python sends `GET` requests under Forgejo `/api/v1` for `/user/repos`, repo details and topics, default branch commit, recursive tree pages, raw README at that commit, and languages. Its legacy apply flow sends `PATCH` for description and `PUT` for topics. The requested Rust service stores AI metadata locally and uses a separate explicit mirror-sync operation.
+- The Python app makes no direct GitHub API calls, runs no git subprocesses, and has no Lanolin mirror job. The separate Gitea Mirror service discovers repositories via GitHub and provisions pull mirrors on Forgejo. Forgejo fetches Git data. Compose health and backup scripts call Docker, curl, or Bun outside the app.
+- Provider env variables are `LANOLIN_PROVIDER` (defaults to `ollama`, also accepts `api`), `LANOLIN_BASE_URL` (required, HTTPS for hosted), `LANOLIN_MODEL` (required), `LANOLIN_API_KEY` (required for hosted and empty for Ollama), `LANOLIN_TIMEOUT_SECONDS` (30), `LANOLIN_MAX_INPUT_CHARS` (6000), and `LANOLIN_ALLOW_PRIVATE_TO_REMOTE` (false).
+- Host env variables are `FORGEJO_URL` (site URL before `/api/v1`) and `FORGEJO_TOKEN` (required). Proposed Rust service settings add `LANOLIN_LISTEN_ADDR`, `LANOLIN_DB_PATH`, and `LANOLIN_EMBEDDING_MODEL`.
+- Compose and backup separately read `ROOT_URL`, `FORGEJO_WEB_PORT`, `PUID`, `PGID`, `BETTER_AUTH_URL`, `BETTER_AUTH_TRUSTED_ORIGINS`, `BETTER_AUTH_SECRET`, `ENCRYPTION_SECRET`, and `BACKUP_DIR`. The GitHub token is configured in the Mirror UI. Use fixture credentials for recordings.
+
+### Order and verification
+
+| Order | Unit | Determinism and coverage |
+| --- | --- | --- |
+| 1 | Config | Deterministic with an explicit env map. `test_provider.py` covers invalid input and request defaults. `test_cli.py` and `test_forgejo_review.py` exercise env dispatch. Bridge and record argument-driven validation. |
+| 2 | SQLite schema and migrations | Deterministic on fresh and seeded databases. Requires new SQLx migration tests. There is no Python DB behavior to record. |
+| 3 | Mirror job | Scheduling and state transitions can be tested with a fixed clock and mocked Git host. The remote sync is time- and network-dependent. There is no existing Lanolin job or Python test to record. |
+| 4 | Gitea-compatible client | URL construction and decoding are deterministic. Python host mock cases cover auth, pagination, commit-pinned reads, and HTTP errors. Live network and new commits/sync operations need mocked HTTP coverage. |
+| 5 | Git host trait and web UI | New service. Mock-server and router tests cover repository listing, file access, commits, sync, rendering, and repository-scoped SSE. |
+| 6 | AI, queue, and retrieval | Model answers and live network are nondeterministic. Test validation, retry, cache isolation, job retries, vector lookup, and citations with fixtures and fake providers. Existing `test_describe.py`, `test_provider.py`, and `test_cli.py` cover the original provider and metadata behavior. |
+
+Gate risks include Python Unicode and URL normalization, exception identity, map ordering, unbounded Python integers, and timing. A CLI replay that reaches `apply` can observe Forgejo writes, which conflict with the new service contract. Retain the Python source and record this incompatibility explicitly. Use fixed inputs, temporary state, and mock services for replay.
 
 ## Phase 1 — Infrastructure
 

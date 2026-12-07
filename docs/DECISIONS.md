@@ -1,5 +1,15 @@
 # Decisions
 
+## Rust port
+
+- Use `docs/PLAN.md` for the inventory and progress log as requested in the latest migration instructions. Work and commit on `rust-port`.
+- Treat SQLite, job scheduling, and the web UI as new Lanolin behavior. The SQLite stores owned by Forgejo and Gitea Mirror are outside the migration.
+- Keep `FORGEJO_URL`, `FORGEJO_TOKEN`, and the existing AI env names as the starting configuration contract. Default the web listener to loopback and use a separate Lanolin SQLite file.
+- Key metadata and retrieval by repository full name and commit. Use fixture credentials and mock services to characterize the original behavior.
+- The Rust service will keep AI metadata local. An explicit pull mirror sync requests a refresh from the Git host. Legacy `apply` tests that expect description/topic mutations describe a different contract and cannot prove that the local-only Rust behavior is equivalent.
+
+## Existing deployment and Python implementation
+
 - **Decision** — Use Forgejo as the Git server. **Reason** — It is lightweight, fits low-RAM hardware, and has a web GUI.
 - **Decision** — Use Gitea Mirror for GitHub backups. **Reason** — It already provides scheduled mirroring. Gitea Mirror is AGPL-3.0. Lanolin uses it as a separate service through its REST API and never copies or modifies its code.
 - **Decision** — Run Lanolin in a separate VM from Sheardle. **Reason** — Isolate repositories from a compromise of the public app.
