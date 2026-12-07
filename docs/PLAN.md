@@ -1,7 +1,14 @@
 # Lanolin plan
 
-- Current work covers Phase 4 Forgejo metadata review. Earlier deployment and live provider checks remain manual.
+- Current work covers the Rust port. The infrastructure and Python app phases below track the existing deployment and live checks.
 - Use `( )` for open steps and `(x)` for completed steps.
+
+## Rust port
+
+- (x) Part 0 — Verify the toolchain, register Rust Anything with Codex, install the Rust skills, and document the conventions.
+- ( ) Part 1 — Inventory the Python app and write `PORT_PLAN.md` without changing the app.
+- ( ) Part 2 — Gate configuration, SQLite schema and migrations, mirror job, and the Gitea-compatible client in that order. Wire each unit after its gate passes.
+- ( ) Part 3 — Hand-port the Git host interface, web UI, and AI features with unit tests.
 
 ## Phase 1 — Infrastructure
 

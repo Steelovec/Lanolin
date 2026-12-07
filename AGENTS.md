@@ -7,7 +7,7 @@ Lanolin is a self-hosted Git home that backs up GitHub repositories and hosts Gi
 ## Stack
 
 - Forgejo, Gitea Mirror, Docker, and Tailscale.
-- Python for the Lanolin AI app. Framework is TBD.
+- Python for the existing Lanolin AI app. The port uses Rust edition 2024.
 
 ## Rules
 
@@ -18,6 +18,15 @@ Lanolin is a self-hosted Git home that backs up GitHub repositories and hosts Gi
 - Ask when unsure.
 - Give a short summary and list the changed files.
 - Make small commits with clear messages. Commit to `main` only when instructed.
+
+## Rust port
+
+- Follow the Rust port parts in [the plan](docs/PLAN.md). Stop and report at the end of each part.
+- Use Rust edition 2024. Keep application logic in the library and `anyhow` in the binary. Use typed errors with `thiserror`.
+- Keep `unwrap` and `expect` out of request handlers.
+- Add tests for each slice. Keep rustfmt and Clippy clean.
+- Read secrets only from environment variables. Use an ignored `.env` for local values and placeholders in `.env.example`.
+- Run `rust-anything gate` for each deterministic unit before `app wire`. Get approval before running `app lift` or removing Python code.
 
 ## Definition of done
 
