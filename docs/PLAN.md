@@ -1,8 +1,8 @@
 # Lanolin plan
 
-- Done — Setup, Python inventory (41 tests), and the configuration port (247 recorded cases plus the gate's held-out checks). The wired CLI matches all four configuration replay cases.
-- In progress — Part 2 SQLite schema and migration tests.
-- Next — Test the new mirror job against its specification, then gate the existing Git host behavior.
+- Done — Setup, Python inventory (41 tests), configuration (247 recorded cases and four CLI replays), and the SQLite migration specification test.
+- In progress — Part 2 mirror job queue.
+- Next — Gate the existing Git host behavior.
 - Use `( )` for open steps and `(x)` for completed steps.
 
 ## Rust port
