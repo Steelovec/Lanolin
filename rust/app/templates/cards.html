@@ -1,7 +1,12 @@
-{% if empty_catalog %}
-<section class="empty">
+{% if let Some(problem) = host_problem %}
+<section class="empty catalog-empty">
+  <h2>Repositories unavailable</h2>
+  <p>{{ problem }}</p>
+</section>
+{% else if empty_catalog %}
+<section class="empty catalog-empty">
   <h2>No repositories yet</h2>
-  <p>Create or mirror a repository on your Git host. Give the Lanolin token read access, then reload this page.</p>
+  <p>Sync GitHub or create a repository on your Git host. Lanolin lists repositories its Forgejo token can read.</p>
 </section>
 {% else if rows.is_empty() %}
 <section class="empty">

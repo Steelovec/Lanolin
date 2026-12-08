@@ -26,6 +26,7 @@ use crate::{
     ai::{AiError, TextStream},
     db::DbError,
     gitea::{HostError, Repository},
+    github_sync::SyncError,
     jobs::Kind,
     retrieval,
     work::{Library, WorkError, is_readme, now},
@@ -36,6 +37,7 @@ pub fn router(state: Arc<Library>) -> Router {
         .route("/", get(list))
         .route("/status", get(queue_status))
         .route("/sync", post(sync_all))
+        .route("/sync/github", post(sync_github))
         .route("/health", get(|| async { "ok" }))
         .route("/repos/{owner}/{repo}", get(repo))
         .route("/repos/{owner}/{repo}/status", get(status))
@@ -132,6 +134,8 @@ enum WebError {
     Db(#[from] DbError),
     #[error(transparent)]
     Ai(#[from] AiError),
+    #[error(transparent)]
+    GitHub(#[from] SyncError),
     #[error("repository or action not found")]
     NotFound,
     #[error("enter a question between 1 and 2,000 characters")]
@@ -154,6 +158,8 @@ impl IntoResponse for WebError {
                 StatusCode::CONFLICT
             }
             Self::Question => StatusCode::BAD_REQUEST,
+            Self::GitHub(SyncError::Unconfigured | SyncError::Busy) => StatusCode::CONFLICT,
+            Self::GitHub(_) => StatusCode::BAD_GATEWAY,
             Self::Work(WorkError::Ai(AiError::Private)) | Self::Ai(AiError::Private) => {
                 StatusCode::FORBIDDEN
             }
@@ -249,6 +255,13 @@ fn error_message(error: &WebError) -> &'static str {
     match error {
         WebError::Work(error) => work_message(error),
         WebError::Ai(error) => ai_message(error),
+        WebError::GitHub(SyncError::Unconfigured) => {
+            "Connect GitHub in Gitea Mirror, then set GITEA_MIRROR_URL and GITEA_MIRROR_API_KEY in Lanolin’s environment and restart Lanolin."
+        }
+        WebError::GitHub(SyncError::Busy) => "A GitHub sync request is already in progress.",
+        WebError::GitHub(_) => {
+            "GitHub sync could not start. Check the Gitea Mirror connection and activity log."
+        }
         WebError::Host(error) => host_message(error),
         WebError::NotFound => {
             "This repository or file is unavailable. Check the link or return to Repositories."
@@ -508,6 +521,7 @@ struct List {
 struct Results {
     rows: Vec<Row>,
     empty_catalog: bool,
+    host_problem: Option<&'static str>,
 }
 
 fn display_metadata(
@@ -541,10 +555,11 @@ async fn list(
         .map(|item| (item.full_name.clone(), item))
         .collect();
     let checked = library.stats().checked_at.clone();
-    let mut rows: Vec<_> = library
-        .git
-        .list_repos()
-        .await?
+    let (repos, host_problem) = match library.git.list_repos().await {
+        Ok(repos) => (repos, None),
+        Err(error) => (Vec::new(), Some(host_message(&error))),
+    };
+    let mut rows: Vec<_> = repos
         .into_iter()
         .filter_map(|repo| {
             if library.redact(&repo.full_name) != repo.full_name {
@@ -590,7 +605,7 @@ async fn list(
         .collect();
     rows.sort_by(|left, right| left.name.cmp(&right.name));
     let empty_catalog = rows.is_empty();
-    let can_sync = rows.iter().any(|row| row.can_sync);
+    let can_sync = library.github_sync.is_none() && rows.iter().any(|row| row.can_sync);
     let tags: BTreeSet<_> = rows
         .iter()
         .flat_map(|row| row.tags.iter().cloned())
@@ -608,6 +623,7 @@ async fn list(
     let results = Results {
         rows,
         empty_catalog,
+        host_problem,
     };
     if headers.contains_key("hx-request") && !headers.contains_key("hx-history-restore-request") {
         render(results)
@@ -930,6 +946,32 @@ async fn sync_all(
         1 => "Sync requested for 1 pull mirror.".to_owned(),
         _ => format!("Sync requested for {count} pull mirrors."),
     };
+    Ok(sync_response(&headers, "/", message))
+}
+
+async fn sync_github(
+    State(library): State<Arc<Library>>,
+    headers: HeaderMap,
+) -> Result<Response, WebError> {
+    let sync = library
+        .github_sync
+        .as_ref()
+        .ok_or(SyncError::Unconfigured)?;
+    let result = sync.run().await?;
+    let mut message = match result.queued {
+        0 => "No existing GitHub mirrors are ready to sync.".to_owned(),
+        1 => "GitHub sync requested for 1 repository.".to_owned(),
+        count => format!("GitHub sync requested for {count} repositories."),
+    };
+    if result.discovered > 0 {
+        message.push_str(&format!(" Newly discovered: {}.", result.discovered));
+    }
+    if result.pending > 0 {
+        message.push_str(" Check Gitea Mirror for repositories waiting to be mirrored.");
+    }
+    if result.failed_sources > 0 {
+        message.push_str(" Some sources could not be checked. See the Gitea Mirror activity log.");
+    }
     Ok(sync_response(&headers, "/", message))
 }
 

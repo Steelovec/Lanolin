@@ -2,6 +2,7 @@ pub mod ai;
 pub mod db;
 pub mod git;
 pub mod gitea;
+pub mod github_sync;
 pub mod jobs;
 pub mod retrieval;
 pub mod web;

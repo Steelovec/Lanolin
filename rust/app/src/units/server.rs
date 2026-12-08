@@ -4,6 +4,7 @@ use anyhow::{Context, Result, bail};
 use lanolin::{
     ai, db,
     gitea::Gitea,
+    github_sync::GitHubSync,
     web,
     work::{Library, workers},
 };
@@ -31,9 +32,16 @@ pub async fn library(git: Gitea, config: ProviderConfig) -> Result<Library> {
             .context("could not create the Lanolin database directory")?;
     }
     let max_file_bytes = positive_env("LANOLIN_MAX_FILE_BYTES", 128 * 1024, 1024 * 1024)?;
+    let github_sync = match (get("GITEA_MIRROR_URL"), get("GITEA_MIRROR_API_KEY")) {
+        (Some(url), Some(key)) if !url.trim().is_empty() && !key.trim().is_empty() => {
+            Some(GitHubSync::new(&url, &key)?)
+        }
+        _ => None,
+    };
     Ok(Library {
         db: db::open(&path).await?,
         git: Box::new(git),
+        github_sync,
         ai: ai::configured(config, embedding_model)?,
         max_input_chars,
         stats: Default::default(),

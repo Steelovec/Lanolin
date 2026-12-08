@@ -20,6 +20,7 @@
 - (x) Explain errors and recovery steps.
 - (x) Polish the responsive UI and update the runbook.
 - (x) Add one-click sync for connected pull mirrors and a commit-pinned code browser.
+- (x) Expose GitHub account sync through Gitea Mirror even when Forgejo lists no mirrors.
 
 ## Rust port
 

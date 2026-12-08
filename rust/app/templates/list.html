@@ -3,14 +3,18 @@
 {% block body %}
 <div class="page-heading">
   <h1>Repositories</h1>
-  {% if can_sync %}
-  <form action="/sync" method="post" hx-post="/sync" hx-target="#message" hx-disabled-elt="find button">
-    <button class="primary" type="submit" aria-label="Sync now for all pull mirrors">Sync now</button>
-  </form>
-  {% endif %}
+  <div class="repo-controls">
+    {% if can_sync %}
+    <form action="/sync" method="post" hx-post="/sync" hx-target="#message" hx-disabled-elt="find button">
+      <button type="submit">Sync pull mirrors</button>
+    </form>
+    {% endif %}
+    <form id="github-sync" action="/sync/github" method="post" hx-post="/sync/github" hx-target="#message" hx-disabled-elt="find button">
+      <button class="primary" type="submit">Sync GitHub</button>
+    </form>
+  </div>
 </div>
-<div id="message" role="status"></div>
-{% if !results.empty_catalog %}
+<div role="status"><p class="sync-progress">Checking GitHub through Gitea Mirror…</p><div id="message"></div></div>
 <p class="intro">Pick a repository to browse its code or ask how it works.</p>
 <form class="filters" action="/" method="get" hx-get="/" hx-target="#results" hx-replace-url="true"
   hx-trigger="submit, input changed delay:250ms from:#search, change from:#tag">
@@ -23,6 +27,5 @@
     </select></div>
   <button type="submit">Search</button>
 </form>
-{% endif %}
-<div id="results"{% if !results.empty_catalog %} hx-get="/" hx-trigger="every 8s" hx-include=".filters" hx-sync=".filters:drop"{% endif %}>{{ results|safe }}</div>
+<div id="results" hx-get="/" hx-trigger="every 8s" hx-include=".filters" hx-sync=".filters:drop">{{ results|safe }}</div>
 {% endblock %}

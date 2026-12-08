@@ -13,6 +13,7 @@ use crate::{
     db::{self, DbError},
     git::{GitHost, Repository},
     gitea::{Commit, Entry, HostError},
+    github_sync::GitHubSync,
     jobs::{self, Job, Kind, Outcome},
     retrieval::{self, Source, VectorChunk},
 };
@@ -20,6 +21,7 @@ use crate::{
 pub struct Library {
     pub db: SqlitePool,
     pub git: Box<dyn GitHost>,
+    pub github_sync: Option<GitHubSync>,
     pub ai: Box<dyn Ai>,
     pub max_input_chars: usize,
     pub max_file_bytes: usize,

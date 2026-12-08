@@ -14,6 +14,7 @@ use axum::{
 use lanolin::{
     ai, db,
     gitea::Gitea,
+    github_sync::GitHubSync,
     jobs::Kind,
     web,
     work::{Library, now},
@@ -32,6 +33,9 @@ struct Fixture {
     advance: AtomicUsize,
     embeddings: AtomicUsize,
     embed_inputs: AtomicUsize,
+    github_imports: AtomicUsize,
+    github_syncs: AtomicUsize,
+    catalog: AtomicUsize,
 }
 
 async fn remote(State(state): State<Arc<Fixture>>, request: Request) -> Response {
@@ -40,6 +44,9 @@ async fn remote(State(state): State<Arc<Fixture>>, request: Request) -> Response
         assert_eq!(request.headers()["authorization"], "token fixture-token");
     } else {
         assert!(!request.headers().contains_key("authorization"));
+    }
+    if path.starts_with("/mirror/api/") {
+        assert_eq!(request.headers()["x-api-key"], "fixture-mirror-key");
     }
     let repo = json!({
         "id": 42, "full_name":"me/project", "description":"<script>bad</script>",
@@ -60,6 +67,33 @@ async fn remote(State(state): State<Arc<Fixture>>, request: Request) -> Response
         NEXT
     };
     let body = match path.as_str() {
+        "/mirror/api/sync" => {
+            assert_eq!(request.method(), "POST");
+            state.github_imports.fetch_add(1, Ordering::SeqCst);
+            json!({"success":true,"newRepositories":1,"failedSources":[]})
+        }
+        "/mirror/api/github/repositories" => {
+            assert_eq!(request.method(), "GET");
+            assert_eq!(state.github_imports.load(Ordering::SeqCst), 1);
+            json!({"success":true,"repositories":[
+                {"id":"github-mirror","sourceProvider":"github","status":"mirrored"},
+                {"id":"needs-approval","sourceProvider":"github","status":"pending-approval"},
+                {"id":"new-github","sourceProvider":"github","status":"imported"},
+                {"id":"gitlab-mirror","sourceProvider":"gitlab","status":"synced"}
+            ]})
+        }
+        "/mirror/api/job/sync-repo" => {
+            assert_eq!(request.method(), "POST");
+            let body = to_bytes(request.into_body(), 4096).await.unwrap();
+            let body: Value = serde_json::from_slice(&body).unwrap();
+            assert_eq!(body, json!({"repositoryIds":["github-mirror"]}));
+            state.github_syncs.fetch_add(1, Ordering::SeqCst);
+            json!({"success":true})
+        }
+        "/api/v1/user/repos" if state.catalog.load(Ordering::SeqCst) == 1 => json!([]),
+        "/api/v1/user/repos" if state.catalog.load(Ordering::SeqCst) == 2 => {
+            return StatusCode::SERVICE_UNAVAILABLE.into_response();
+        }
         "/api/v1/user/repos"
             if request
                 .uri()
@@ -187,9 +221,11 @@ async fn hit(app: &Router, method: &str, path: &str, body: &'static str) -> (Sta
     (status, String::from_utf8(body.to_vec()).unwrap())
 }
 
-#[tokio::test]
-async fn repository_actions_cache_metadata_and_stream_commit_scoped_citations() {
-    let fixture = Arc::new(Fixture::default());
+async fn setup(
+    fixture: &Arc<Fixture>,
+    directory: &tempfile::TempDir,
+    github: bool,
+) -> (Arc<Library>, tokio::task::JoinHandle<()>) {
     let remote = Router::new()
         .fallback(any(remote))
         .with_state(fixture.clone());
@@ -198,7 +234,6 @@ async fn repository_actions_cache_metadata_and_stream_commit_scoped_citations() 
     let process = tokio::spawn(async move {
         axum::serve(listener, remote).await.unwrap();
     });
-    let directory = tempfile::tempdir().unwrap();
     let settings = ProviderConfig::from_lookup(|key| match key {
         "LANOLIN_PROVIDER" => Some("ollama".into()),
         "LANOLIN_BASE_URL" => Some(format!("{url}/v1")),
@@ -212,11 +247,13 @@ async fn repository_actions_cache_metadata_and_stream_commit_scoped_citations() 
             .unwrap(),
         git: Box::new(
             Gitea::new(HostConfig {
-                url,
+                url: url.clone(),
                 token: "fixture-token".into(),
             })
             .unwrap(),
         ),
+        github_sync: github
+            .then(|| GitHubSync::new(&format!("{url}/mirror/"), "fixture-mirror-key").unwrap()),
         ai: ai::configured(settings, "fixture-embedding".into()).unwrap(),
         max_input_chars: 6000,
         stats: Default::default(),
@@ -225,14 +262,48 @@ async fn repository_actions_cache_metadata_and_stream_commit_scoped_citations() 
         chat_chunks: 4,
         job_timeout: std::time::Duration::from_secs(720),
     });
+    (library, process)
+}
+
+#[tokio::test]
+async fn github_sync_is_visible_with_an_empty_or_unavailable_forgejo_catalog() {
+    let fixture = Arc::new(Fixture::default());
+    fixture.catalog.store(1, Ordering::SeqCst);
+    let directory = tempfile::tempdir().unwrap();
+    let (library, process) = setup(&fixture, &directory, true).await;
+    let app = web::router(library);
+    let (status, page) = hit(&app, "GET", "/", "").await;
+    assert_eq!(status, StatusCode::OK);
+    assert!(page.contains("No repositories yet") && page.contains(">Sync GitHub</button>"));
+
+    fixture.catalog.store(2, Ordering::SeqCst);
+    let (status, page) = hit(&app, "GET", "/", "").await;
+    assert_eq!(status, StatusCode::OK);
+    assert!(page.contains("Repositories unavailable") && page.contains(">Sync GitHub</button>"));
+    let (status, _) = hit(&app, "POST", "/sync/github", "").await;
+    assert_eq!(status, StatusCode::SEE_OTHER);
+    assert_eq!(fixture.github_imports.load(Ordering::SeqCst), 1);
+    assert_eq!(fixture.github_syncs.load(Ordering::SeqCst), 1);
+    assert_eq!(fixture.mirror.load(Ordering::SeqCst), 0);
+    process.abort();
+}
+
+#[tokio::test]
+async fn repository_actions_cache_metadata_and_stream_commit_scoped_citations() {
+    let fixture = Arc::new(Fixture::default());
+    let directory = tempfile::tempdir().unwrap();
+    let (library, process) = setup(&fixture, &directory, false).await;
     let app = web::router(library.clone());
 
     let (status, list) = hit(&app, "GET", "/", "").await;
     assert_eq!(status, StatusCode::OK);
     assert!(list.contains("/repos/me/project") && !list.contains("<script>bad</script>"));
     assert!(
-        list.contains("Last sync") && list.contains("Preparing 0%") && list.contains("Sync now")
+        list.contains("Last sync") && list.contains("Preparing 0%") && list.contains("Sync GitHub")
     );
+    let (status, setup) = hit(&app, "POST", "/sync/github", "").await;
+    assert_eq!(status, StatusCode::CONFLICT);
+    assert!(setup.contains("GITEA_MIRROR_URL") && setup.contains("GITEA_MIRROR_API_KEY"));
     let (_, filtered) = hit(&app, "GET", "/?q=missing", "").await;
     assert!(filtered.contains("No repositories match"));
     let (status, page) = hit(&app, "GET", "/repos/me/project", "").await;

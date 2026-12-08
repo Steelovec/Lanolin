@@ -14,7 +14,7 @@
 2. A worker claims a job in SQLite and reads repository content at the recorded commit. For metadata, it asks the AI provider for typed JSON and retries invalid output once. Temporary connection, rate-limit, and server failures return the job to the queue with backoff.
 3. For indexing, the worker batches embeddings and copies cached chunks for unchanged Git blobs. It stores file paths and line ranges. The retrieval query filters by repository, commit, and embedding model, then scores the remaining chunks with sqlite-vec cosine distance.
 4. The chat endpoint verifies repository access and privacy, retrieves excerpts, and streams citations and answer text over server-sent events.
-5. **Sync now** queues a request for one pull mirror or every active pull mirror available to Lanolin. The mirror worker asks the Git host to fetch from each configured upstream. Lanolin observes the changed default-branch commit on a later check. AI descriptions and tags are stored locally.
+5. **Sync GitHub** requests account discovery and updates for existing GitHub mirrors through Gitea Mirror. Gitea Mirror owns provisioning and force-push protection. **Sync now** on a pull mirror queues a direct fetch request to the Git host. Lanolin observes changed default-branch commits on later checks. AI descriptions and tags are stored locally.
 
 The **Code** view starts at the latest default-branch commit. Folder and file links carry the same commit, so a sync can update the repository without changing the files in an open browsing session.
 

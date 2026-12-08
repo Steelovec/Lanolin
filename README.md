@@ -10,6 +10,8 @@ Install a Rust toolchain with Cargo, rustfmt, and Clippy. The bundled SQLite and
 | --- | --- |
 | `FORGEJO_URL` | Forgejo or Gitea site URL, including any deployment path, without `/api/v1`. |
 | `FORGEJO_TOKEN` | Access token from your Git host. Use permissions to list and read the intended repositories. Explicit mirror sync requires repository write permission. |
+| `GITEA_MIRROR_URL` | Optional Gitea Mirror URL reachable from Lanolin, without `/api`. |
+| `GITEA_MIRROR_API_KEY` | Write-enabled key from the Gitea Mirror account connected to GitHub. Required for **Sync GitHub**. |
 | `LANOLIN_PROVIDER` | `ollama` (default) or `api` for a hosted OpenAI-compatible provider. |
 | `LANOLIN_BASE_URL` | OpenAI-compatible URL, for example `http://127.0.0.1:11434/v1` for local Ollama. Use an HTTPS URL for the hosted provider. |
 | `LANOLIN_MODEL` | Installed chat model for Ollama or model identifier for the hosted provider. |
@@ -40,7 +42,7 @@ set +a
 cargo run --manifest-path rust/app/Cargo.toml -- serve
 ```
 
-Open [the local UI](http://127.0.0.1:7080). Use **Sync now** on the repository list to pull changes for all active mirrors, or open a mirror and sync it individually. In each repository, **Code** opens the file browser and **Ask** opens chat. Lanolin prepares accessible repositories and updates the index after default-branch changes. Use **Work queue** to see background jobs.
+Open [the local UI](http://127.0.0.1:7080). Use **Sync GitHub** on the repository list to discover repositories and request a sync for existing GitHub mirrors through Gitea Mirror. Its Auto-mirror setting controls provisioning of newly discovered repositories. Open a pull mirror and use **Sync now** to request a Git pull for that repository. In each repository, **Code** opens the file browser and **Ask** opens chat. Lanolin prepares accessible repositories after default-branch changes. Use **Work queue** to see Lanolin’s background jobs. [Set up Sync GitHub](docs/SETUP.md#lanolin-repository-service)
 
 `check-provider` and `describe PATH [--private]` also run as standalone commands. `propose` queues local metadata work for a running server to process. The former `apply` workflow that wrote descriptions and topics to Forgejo has been retired.
 

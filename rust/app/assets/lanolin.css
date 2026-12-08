@@ -56,6 +56,7 @@ a { color: var(--action); text-underline-offset: .22em; }
 .intro, .description, .sync-time, #preparation, #chat-status { color: var(--muted); }
 .intro, .description { margin-top: .6rem; }
 .filters { display: grid; grid-template-columns: minmax(0, 1fr) minmax(8rem, 14rem) auto; gap: .75rem; align-items: end; margin-block: 1.5rem; }
+main:has(#results .catalog-empty) > :is(.intro, .filters) { display: none; }
 label { display: block; font-weight: 650; margin-bottom: .28rem; }
 button, input, select, textarea { font: inherit; }
 button, input, select, textarea { color: var(--ink); background: var(--sheet); border: 1px solid var(--line); border-radius: .35rem; min-height: 2.75rem; padding: .5rem .75rem; }
@@ -89,6 +90,9 @@ textarea { display: block; resize: vertical; }
 .repo-header .tags { margin-top: .65rem; }
 .repo-menu form { margin-top: .4rem; }
 #message:not(:empty) { color: var(--muted); margin-top: .55rem; }
+.sync-progress { display: none; color: var(--muted); margin-top: .55rem; }
+.page-heading:has(#github-sync.htmx-request) + [role="status"] .sync-progress { display: block; }
+.page-heading:has(#github-sync.htmx-request) + [role="status"] #message { display: none; }
 .repo-nav { display: flex; gap: .5rem; margin-top: 1rem; border-bottom: 1px solid var(--line); }
 .repo-nav a { padding: .5rem .85rem; text-decoration: none; font-weight: 650; }
 .repo-nav a[aria-current] { border-bottom: 3px solid var(--accent); color: var(--ink); }
