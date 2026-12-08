@@ -48,6 +48,8 @@ pub struct Repository {
     #[serde(default)]
     pub mirror: bool,
     pub mirror_updated: Option<String>,
+    #[serde(default)]
+    pub archived: bool,
 }
 
 impl std::ops::Deref for Repository {

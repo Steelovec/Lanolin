@@ -129,7 +129,9 @@ Open [Lanolin](http://127.0.0.1:7080/). The host's Tailscale DNS name and SSH li
 
 Lanolin checks accessible repositories at startup and every 30 seconds. When it sees a new default-branch commit, it prepares the description, tags, and search index in the background. The home page shows progress and the Git host's last mirror sync time when available. Choose a repository and ask a question once the box becomes available. The file links under the answer open the cited revision and line.
 
-Open the repository menu and choose **Refresh now** to check the branch, reindex, and retry failed preparation. On a pull mirror, this also requests a sync from the Git host. That request needs write permission on the mirror. Lanolin discovers the updated commit on a later check after the host finishes syncing. Embeddings for unchanged Git blobs are reused when the prior tree is available.
+On the repository list, choose **Sync now** to request a pull for all accessible, active mirrors. On a single mirror, the same button requests a pull for that repository. The Forgejo token needs write permission on the mirrors. The button requests a Git fetch directly through Forgejo. Gitea Mirror manages GitHub repository discovery, provisioning, and metadata. Its force-push protection applies to syncs initiated through Gitea Mirror. Lanolin discovers any updated commit on a later check after Forgejo finishes fetching.
+
+Select **Code** to browse the default branch by folder and open a text file. Select a line number to link to that line. Folder, file, and citation links stay on their original commit. Open the repository menu and choose **Refresh now** to check the branch, reindex, and retry failed AI preparation. On a pull mirror this also requests a sync. Lanolin reuses embeddings for unchanged Git blobs when the prior tree is available.
 
 Use [Work queue](http://127.0.0.1:7080/status) for queued jobs, the jobs currently running, and the average indexing time per file since Lanolin started. The journal records job kind, outcome, duration, and file count. A failed operation may offer a **Details** fold-out. The journal retains the technical job result across service restarts.
 
@@ -146,7 +148,7 @@ Ollama metadata requests disable reasoning with `reasoning_effort: none` and inc
 
 1. Build Lanolin with the command above. Restart the active user unit or run the start command if it is stopped.
 2. Open the home page and **Work queue**. Pick a repository with text files and wait for preparation. Ask a question and follow a citation to verify the configured Ollama instance and Git host together.
-3. To verify mirror refresh, choose **Refresh now** on a test pull mirror. Check the last sync time and confirm that a new default-branch revision is prepared automatically. The live mirror refresh depends on the token's write permission.
+3. To verify mirror sync, choose **Sync now** on a test pull mirror. Check the last sync time and confirm that a new default-branch revision appears under **Code** and is prepared automatically.
 
 The defaults work with the existing service environment and Lanolin database. Set an optional override in the ignored `.env` and restart Lanolin to apply it.
 

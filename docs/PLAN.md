@@ -19,6 +19,7 @@
 - (x) Show chat progress, controls, and linked citations.
 - (x) Explain errors and recovery steps.
 - (x) Polish the responsive UI and update the runbook.
+- (x) Add one-click sync for connected pull mirrors and a commit-pinned code browser.
 
 ## Rust port
 

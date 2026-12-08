@@ -4,12 +4,19 @@
 <header class="repo-header">
   <p class="back"><a href="/">Repositories</a></p>
   <h1>{{ name }}</h1>
+  <div class="repo-controls">
+  {% if can_sync %}
+  <form action="{{ url }}/sync" method="post" hx-post="{{ url }}/sync" hx-target="#message" hx-disabled-elt="find button">
+    <button class="primary" type="submit">Sync now</button>
+  </form>
+  {% endif %}
   <details class="repo-menu">
     <summary>Repository menu</summary>
     <form action="{{ url }}/refresh" method="post" hx-post="{{ url }}/refresh" hx-target="#message">
       <button type="submit">Refresh now</button>
     </form>
   </details>
+  </div>
   <div id="message" role="status"></div>
   <div id="repo-summary">
   {% if !description.is_empty() %}<p class="description">{{ description }}</p>{% endif %}
@@ -20,6 +27,10 @@
   {% endif %}
   </div>
 </header>
+<nav class="repo-nav" aria-label="Repository">
+  <a href="{{ url }}" aria-current="page">Ask</a>
+  <a href="{{ url }}/files">Code</a>
+</nav>
 <section class="chat">
   <h2>Ask about this repo</h2>
   <div id="actions" hx-get="{{ url }}/status" hx-trigger="every 4s">
@@ -41,8 +52,4 @@
   <p id="chat-status" role="status"></p>
   <section id="turns" aria-label="Conversation"></section>
 </section>
-<details class="repo-files">
-  <summary hx-get="{{ url }}/files" hx-trigger="click once" hx-target="#repo-files">Files and README</summary>
-  <div id="repo-files"></div>
-</details>
 {% endblock %}

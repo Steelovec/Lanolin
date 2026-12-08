@@ -1,11 +1,34 @@
 {% extends "base.html" %}
 {% block title %}{{ path }} · Lanolin{% endblock %}
 {% block body %}
-<p class="back"><a href="{{ repo_url }}">Repository</a></p>
-<h1>{{ path }}</h1>
-<ol class="file-lines">
-{% for line in lines %}
-  <li id="L{{ loop.index }}"><code>{{ line }}</code></li>
-{% endfor %}
-</ol>
+<header>
+  <p class="back"><a href="/">Repositories</a></p>
+  <h1>{{ name }}</h1>
+</header>
+<nav class="repo-nav" aria-label="Repository">
+  <a href="{{ repo_url }}">Ask</a>
+  <a href="{{ repo_url }}/files" aria-current="true">Code</a>
+</nav>
+<section class="code-panel" aria-label="{{ path }}">
+  <header class="code-toolbar">
+    <nav class="breadcrumbs" aria-label="File path">
+      {% for (label, href) in crumbs %}<a href="{{ href }}">{{ label }}</a><span aria-hidden="true">/</span>{% endfor %}
+      <span aria-current="location">{{ filename }}</span>
+    </nav>
+    <div class="revision"><code title="Commit">{{ revision }}</code></div>
+  </header>
+  {% if let Some(source) = text %}
+    {% if source.is_empty() %}
+      <p class="file-notice">This file is empty.</p>
+    {% else %}
+      <ol class="file-lines" role="list" aria-label="Source lines">
+        {% for line in source.lines() %}
+        <li id="L{{ loop.index }}"><a class="line-number" href="#L{{ loop.index }}" aria-label="Line {{ loop.index }}">{{ loop.index }}</a><code>{{ line }}</code></li>
+        {% endfor %}
+      </ol>
+    {% endif %}
+  {% else %}
+    <p class="file-notice">Preview is available for text files within Lanolin’s file size limit.</p>
+  {% endif %}
+</section>
 {% endblock %}

@@ -1,9 +1,17 @@
 {% extends "base.html" %}
 {% block title %}Repositories · Lanolin{% endblock %}
 {% block body %}
-<h1>Repositories</h1>
+<div class="page-heading">
+  <h1>Repositories</h1>
+  {% if can_sync %}
+  <form action="/sync" method="post" hx-post="/sync" hx-target="#message" hx-disabled-elt="find button">
+    <button class="primary" type="submit" aria-label="Sync now for all pull mirrors">Sync now</button>
+  </form>
+  {% endif %}
+</div>
+<div id="message" role="status"></div>
 {% if !results.empty_catalog %}
-<p class="intro">Pick a repository to ask how it works. Lanolin prepares its files in the background.</p>
+<p class="intro">Pick a repository to browse its code or ask how it works.</p>
 <form class="filters" action="/" method="get" hx-get="/" hx-target="#results" hx-replace-url="true"
   hx-trigger="submit, input changed delay:250ms from:#search, change from:#tag">
   <div><label for="search">Search repositories</label>

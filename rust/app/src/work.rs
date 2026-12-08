@@ -77,6 +77,8 @@ pub enum WorkError {
     Identity,
     #[error("this repository has no commits")]
     Empty,
+    #[error("this repository is not an active pull mirror")]
+    NotMirror,
     #[error("repository job timed out")]
     Timeout,
 }
@@ -187,7 +189,7 @@ impl Library {
             .map_err(DbError::from)?;
         self.observe(&mut transaction, &repo, head.as_ref(), true)
             .await?;
-        if repo.mirror {
+        if repo.mirror && !repo.archived {
             jobs::request_mirror_on(&mut transaction, name, now()).await?;
         }
         transaction.commit().await.map_err(DbError::from)?;
@@ -224,6 +226,45 @@ impl Library {
         transaction.commit().await.map_err(DbError::from)?;
         self.stats().checked_at = checked.into_iter().collect();
         Ok(())
+    }
+
+    pub async fn sync_mirrors(&self, name: Option<&str>) -> Result<usize, WorkError> {
+        let repos = if let Some(name) = name {
+            let repo = self.git.repository(name).await?;
+            if repo.full_name != name {
+                return Err(WorkError::Identity);
+            }
+            if !repo.mirror || repo.archived {
+                return Err(WorkError::NotMirror);
+            }
+            vec![repo]
+        } else {
+            self.git.list_repos().await?
+        };
+        let mut transaction = self
+            .db
+            .begin_with("BEGIN IMMEDIATE")
+            .await
+            .map_err(DbError::from)?;
+        let mut count = 0;
+        let time = now();
+        for repo in repos
+            .into_iter()
+            .filter(|repo| repo.mirror && !repo.archived)
+        {
+            let name = &repo.full_name;
+            db::forget_replaced_repository(&mut transaction, name, repo.id).await?;
+            sqlx::query("INSERT INTO repositories (full_name, host_id) VALUES (?, ?) ON CONFLICT DO NOTHING")
+                .bind(name)
+                .bind(repo.id)
+                .execute(&mut *transaction)
+                .await
+                .map_err(DbError::from)?;
+            jobs::request_mirror_on(&mut transaction, name, time).await?;
+            count += 1;
+        }
+        transaction.commit().await.map_err(DbError::from)?;
+        Ok(count)
     }
 
     pub fn redact(&self, value: &str) -> String {
@@ -307,6 +348,9 @@ impl Library {
             return Err(WorkError::Identity);
         }
         if matches!(kind, Kind::Mirror) {
+            if !repo.mirror || repo.archived {
+                return Err(WorkError::NotMirror);
+            }
             self.git.mirror_sync(&repo.full_name).await?;
             return Ok(());
         }

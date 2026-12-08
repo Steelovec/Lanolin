@@ -46,6 +46,14 @@ async fn remote(State(state): State<Arc<Fixture>>, request: Request) -> Response
         "private":false,"default_branch":"main","empty":false,
         "mirror":true,"mirror_updated":"2026-12-01T10:30:00Z",
     });
+    let hosted = json!({
+        "id": 43, "full_name":"me/hosted", "description":"",
+        "private":false,"default_branch":"main","empty":true,"mirror":false,
+    });
+    let archived = json!({
+        "id": 44, "full_name":"me/archived", "description":"",
+        "private":false,"default_branch":"main","empty":true,"mirror":true,"archived":true,
+    });
     let head = if state.advance.load(Ordering::SeqCst) == 0 {
         SHA
     } else {
@@ -59,16 +67,20 @@ async fn remote(State(state): State<Arc<Fixture>>, request: Request) -> Response
                 .unwrap_or_default()
                 .starts_with("page=1&") =>
         {
-            json!([repo])
+            json!([repo, hosted, archived])
         }
         "/api/v1/user/repos" => json!([]),
         "/api/v1/repos/me/project" => repo,
+        "/api/v1/repos/me/hosted" => hosted,
+        "/api/v1/repos/me/archived" => archived,
         "/api/v1/repos/me/project/commits" => json!([{"sha":head}]),
         path if path.ends_with(SHA) || path.ends_with(NEXT) => {
             let first = path.ends_with(SHA);
             let mut tree = vec![
                 json!({"path":"README.md","type":"blob","mode":"100644","sha":"same-readme"}),
                 json!({"path":"src/main.rs","type":"blob","mode":"100644","sha": if first {"source-a"} else {"source-b"}}),
+                json!({"path":"src/space & café.config","type":"blob","mode":"100644","sha":"config"}),
+                json!({"path":"latest","type":"blob","mode":"120000","sha":"link"}),
                 json!({"path":"Cargo.lock","type":"blob","mode":"100644","sha":"lock"}),
                 json!({"path":"vendor/package.js","type":"blob","mode":"100644","sha":"vendored"}),
                 json!({"path":"huge.txt","type":"blob","mode":"100644","size":999999,"sha":"large"}),
@@ -99,6 +111,9 @@ async fn remote(State(state): State<Arc<Fixture>>, request: Request) -> Response
             return "// @generated\nfn ignore_me() {}".into_response();
         }
         "/api/v1/repos/me/project/raw/binary.txt" => return vec![0_u8, 159, 146].into_response(),
+        "/api/v1/repos/me/project/raw/src/space%20&%20caf%C3%A9.config" => {
+            return "<script>fixture-token</script>".into_response();
+        }
         "/api/v1/repos/me/project/mirror-sync" => {
             assert_eq!(request.method(), "POST");
             state.mirror.fetch_add(1, Ordering::SeqCst);
@@ -215,15 +230,27 @@ async fn repository_actions_cache_metadata_and_stream_commit_scoped_citations() 
     let (status, list) = hit(&app, "GET", "/", "").await;
     assert_eq!(status, StatusCode::OK);
     assert!(list.contains("/repos/me/project") && !list.contains("<script>bad</script>"));
-    assert!(list.contains("Last sync") && list.contains("Preparing 0%"));
+    assert!(
+        list.contains("Last sync") && list.contains("Preparing 0%") && list.contains("Sync now")
+    );
     let (_, filtered) = hit(&app, "GET", "/?q=missing", "").await;
     assert!(filtered.contains("No repositories match"));
     let (status, page) = hit(&app, "GET", "/repos/me/project", "").await;
     assert_eq!(status, StatusCode::OK);
-    assert!(page.contains("Ask about this repo"));
+    assert!(
+        page.contains("Ask about this repo")
+            && page.contains(">Code</a>")
+            && page.contains("Sync now")
+    );
     let (status, files) = hit(&app, "GET", "/repos/me/project/files", "").await;
     assert_eq!(status, StatusCode::OK);
     assert!(files.contains("README.md") && files.contains("Uses SQLite"));
+    assert!(!files.contains(">main.rs<") && files.contains("Symbolic link"));
+    let folder_url = format!("/repos/me/project/files?at={SHA}&dir=src");
+    let (status, folder) = hit(&app, "GET", &folder_url, "").await;
+    assert_eq!(status, StatusCode::OK);
+    assert!(folder.contains("main.rs") && !folder.contains("README.md"));
+    assert!(folder.contains("space%20&#38;%20caf%C3%A9.config"));
     let (status, file) = hit(
         &app,
         "GET",
@@ -232,7 +259,26 @@ async fn repository_actions_cache_metadata_and_stream_commit_scoped_citations() 
     )
     .await;
     assert_eq!(status, StatusCode::OK);
-    assert!(file.contains("id=\"L1\"") && file.contains("Uses SQLite"));
+    assert!(
+        file.contains("id=\"L1\"") && file.contains("href=\"#L1\"") && file.contains("Uses SQLite")
+    );
+    let (status, config) = hit(
+        &app,
+        "GET",
+        &format!("/repos/me/project/file/{SHA}/src/space%20%26%20caf%C3%A9.config"),
+        "",
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert!(config.contains("&#60;script&#62;[redacted]&#60;/script&#62;"));
+    let (_, binary) = hit(
+        &app,
+        "GET",
+        &format!("/repos/me/project/file/{SHA}/binary.txt"),
+        "",
+    )
+    .await;
+    assert!(binary.contains("Preview is available for text files"));
     assert!(page.contains("<progress") && page.contains("disabled"));
     let (status, error) = hit(&app, "POST", "/repos/me/project/chat", "question=").await;
     assert_eq!(status, StatusCode::BAD_REQUEST);
@@ -241,6 +287,22 @@ async fn repository_actions_cache_metadata_and_stream_commit_scoped_citations() 
     assert_eq!(status, StatusCode::OK);
     assert!(notice.contains("Preparing this repo"));
     library.discover().await.unwrap();
+    assert_eq!(
+        hit(&app, "POST", "/sync", "").await.0,
+        StatusCode::SEE_OTHER
+    );
+    assert_eq!(
+        hit(&app, "POST", "/repos/me/project/sync", "").await.0,
+        StatusCode::SEE_OTHER
+    );
+    for repo in ["hosted", "archived"] {
+        assert_eq!(
+            hit(&app, "POST", &format!("/repos/me/{repo}/sync"), "")
+                .await
+                .0,
+            StatusCode::CONFLICT
+        );
+    }
     assert_eq!(
         hit(&app, "POST", "/repos/me/project/refresh", "").await.0,
         StatusCode::SEE_OTHER
@@ -279,6 +341,7 @@ async fn repository_actions_cache_metadata_and_stream_commit_scoped_citations() 
     assert_eq!(fixture.embed_inputs.load(Ordering::SeqCst), 12);
     assert!(library.process_one(Kind::Mirror, now()).await.unwrap());
     assert_eq!(fixture.mirror.load(Ordering::SeqCst), 1);
+    assert!(!library.process_one(Kind::Mirror, now()).await.unwrap());
     let (status, page) = hit(&app, "GET", "/status", "").await;
     assert_eq!(status, StatusCode::OK);
     assert!(page.contains("Average time per file"));
@@ -296,6 +359,15 @@ async fn repository_actions_cache_metadata_and_stream_commit_scoped_citations() 
     assert!(answer.contains("[redacted]") && !answer.contains("fixture-"));
     let inputs = fixture.embed_inputs.load(Ordering::SeqCst);
     fixture.advance.store(1, Ordering::SeqCst);
+    let (_, pinned) = hit(
+        &app,
+        "GET",
+        &format!("/repos/me/project/files?at={SHA}"),
+        "",
+    )
+    .await;
+    let (_, current) = hit(&app, "GET", "/repos/me/project/files", "").await;
+    assert!(pinned.contains(">old.rs<") && !current.contains(">old.rs<"));
     library.discover().await.unwrap();
     assert!(library.process_one(Kind::Index, now()).await.unwrap());
     assert_eq!(fixture.embed_inputs.load(Ordering::SeqCst), inputs + 10);

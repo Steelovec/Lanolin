@@ -1,5 +1,5 @@
 use std::{
-    collections::{BTreeSet, HashMap},
+    collections::{BTreeMap, BTreeSet, HashMap},
     convert::Infallible,
     sync::Arc,
 };
@@ -25,16 +25,17 @@ use thiserror::Error;
 use crate::{
     ai::{AiError, TextStream},
     db::DbError,
-    gitea::{Entry, HostError, Repository},
+    gitea::{HostError, Repository},
     jobs::Kind,
     retrieval,
-    work::{Library, WorkError, is_readme, now, supported},
+    work::{Library, WorkError, is_readme, now},
 };
 
 pub fn router(state: Arc<Library>) -> Router {
     Router::new()
         .route("/", get(list))
         .route("/status", get(queue_status))
+        .route("/sync", post(sync_all))
         .route("/health", get(|| async { "ok" }))
         .route("/repos/{owner}/{repo}", get(repo))
         .route("/repos/{owner}/{repo}/status", get(status))
@@ -43,6 +44,7 @@ pub fn router(state: Arc<Library>) -> Router {
         .route("/repos/{owner}/{repo}/{action}", post(enqueue))
         .route("/repos/{owner}/{repo}/chat", post(chat))
         .route("/repos/{owner}/{repo}/refresh", post(refresh))
+        .route("/repos/{owner}/{repo}/sync", post(sync_repo))
         .route(
             "/assets/lanolin.css",
             get(|| async {
@@ -141,12 +143,16 @@ enum WebError {
 impl IntoResponse for WebError {
     fn into_response(self) -> Response {
         let status = match &self {
-            Self::Host(HostError::Status(StatusCode::NOT_FOUND) | HostError::Protocol(_))
+            Self::Host(
+                HostError::Status(StatusCode::NOT_FOUND) | HostError::Protocol(_) | HostError::Path,
+            )
             | Self::Work(WorkError::Host(
                 HostError::Status(StatusCode::NOT_FOUND) | HostError::Protocol(_),
             ))
             | Self::NotFound => StatusCode::NOT_FOUND,
-            Self::Work(WorkError::Empty | WorkError::Identity) => StatusCode::CONFLICT,
+            Self::Work(WorkError::Empty | WorkError::Identity | WorkError::NotMirror) => {
+                StatusCode::CONFLICT
+            }
             Self::Question => StatusCode::BAD_REQUEST,
             Self::Work(WorkError::Ai(AiError::Private)) | Self::Ai(AiError::Private) => {
                 StatusCode::FORBIDDEN
@@ -226,6 +232,7 @@ fn work_message(error: &WorkError) -> &'static str {
         WorkError::Ai(error) => ai_message(error),
         WorkError::Host(error) => host_message(error),
         WorkError::Empty => "Push a commit to the default branch to start preparation.",
+        WorkError::NotMirror => "Sync now requires an active pull mirror on the Git host.",
         WorkError::Timeout => {
             "Preparation ran out of time. Check the AI model, then choose Refresh now."
         }
@@ -292,7 +299,7 @@ async fn queue_status(State(library): State<Arc<Library>>) -> Result<Html<String
             let action = match kind.as_str() {
                 "index" => "Reading files for",
                 "metadata" => "Writing a description for",
-                _ => "Requesting a refresh for",
+                _ => "Requesting a sync for",
             };
             format!("{action} {}", library.redact(&repo))
         })
@@ -477,6 +484,7 @@ struct Row {
     tags: Vec<String>,
     preparation: Readiness,
     sync_date: String,
+    can_sync: bool,
 }
 
 #[derive(Default, Deserialize)]
@@ -492,6 +500,7 @@ struct List {
     tags: BTreeSet<String>,
     q: String,
     tag: String,
+    can_sync: bool,
 }
 
 #[derive(Template)]
@@ -549,7 +558,10 @@ async fn list(
                 .unwrap_or(&absent);
             let (description, tags) = display_metadata(&library, &repo, cached);
             let preparation = readiness(&library, &repo, cached);
-            let sync_date = if let Some(date) = repo
+            let sync_date = if matches!(cached.mirror_state.as_deref(), Some("queued" | "running"))
+            {
+                "Sync requested".to_owned()
+            } else if let Some(date) = repo
                 .mirror_updated
                 .as_deref()
                 .filter(|date| !date.starts_with("0001-") && !date.is_empty())
@@ -572,11 +584,13 @@ async fn list(
                 tags,
                 preparation,
                 sync_date,
+                can_sync: repo.mirror && !repo.archived,
             })
         })
         .collect();
     rows.sort_by(|left, right| left.name.cmp(&right.name));
     let empty_catalog = rows.is_empty();
+    let can_sync = rows.iter().any(|row| row.can_sync);
     let tags: BTreeSet<_> = rows
         .iter()
         .flat_map(|row| row.tags.iter().cloned())
@@ -603,6 +617,7 @@ async fn list(
             tags,
             q,
             tag,
+            can_sync,
         })
     }
 }
@@ -615,6 +630,7 @@ struct Repo {
     preparation: Readiness,
     description: String,
     tags: Vec<String>,
+    can_sync: bool,
 }
 
 async fn cached_repo(
@@ -650,17 +666,67 @@ async fn repo(
         preparation: readiness(&library, &repo, &cached),
         description,
         tags,
+        can_sync: repo.mirror && !repo.archived,
     })
 }
 
 #[derive(Template)]
 #[template(path = "files.html")]
 struct Files {
-    files: Vec<(String, String)>,
+    name: String,
+    repo_url: String,
+    revision: String,
+    branch: String,
+    crumbs: Vec<(String, String)>,
+    entries: Vec<BrowseEntry>,
     readme: String,
 }
 
+struct BrowseEntry {
+    name: String,
+    url: Option<String>,
+    kind: &'static str,
+    directory: bool,
+}
+
+#[derive(Default, Deserialize)]
+struct Browse {
+    at: Option<String>,
+    dir: Option<String>,
+}
+
+fn browse_url(base: &str, sha: &str, folder: &str) -> String {
+    let mut url = Url::parse("http://localhost").unwrap_or_else(|_| unreachable!());
+    {
+        let mut query = url.query_pairs_mut();
+        query.append_pair("at", sha);
+        if !folder.is_empty() {
+            query.append_pair("dir", folder);
+        }
+    }
+    format!("{base}/files?{}", url.query().unwrap_or_default())
+}
+
+fn breadcrumbs(base: &str, sha: &str, folder: &str) -> Vec<(String, String)> {
+    let mut crumbs = vec![("Files".to_owned(), browse_url(base, sha, ""))];
+    let mut end = 0;
+    for segment in folder.split('/').filter(|segment| !segment.is_empty()) {
+        end += segment.len();
+        crumbs.push((segment.to_owned(), browse_url(base, sha, &folder[..end])));
+        end += 1;
+    }
+    crumbs
+}
+
+fn valid_git_path(path: &str) -> bool {
+    path.split('/')
+        .all(|part| !matches!(part, "" | "." | "..") && !part.contains(['\\', '\0']))
+}
+
 fn file_url(name: &str, sha: &str, path: &str) -> Option<String> {
+    if !valid_git_path(path) {
+        return None;
+    }
     let base = repository_path(name).ok()?;
     let mut url = Url::parse(&format!("http://localhost{base}/file/{sha}")).ok()?;
     url.path_segments_mut().ok()?.extend(path.split('/'));
@@ -670,46 +736,121 @@ fn file_url(name: &str, sha: &str, path: &str) -> Option<String> {
 async fn files(
     State(library): State<Arc<Library>>,
     Path((owner, repo)): Path<(String, String)>,
+    Query(browse): Query<Browse>,
 ) -> Result<Html<String>, WebError> {
     let name = full_name(owner, repo)?;
-    let (_, sha) = library.current(&name).await?;
-    let Some(sha) = sha else {
-        return render(Files {
-            files: Vec::new(),
-            readme: String::new(),
-        });
-    };
-    let mut tree = library.git.tree(&name, &sha).await?;
-    tree.retain(|entry| {
-        supported(entry, library.max_file_bytes) && library.redact(&entry.path) == entry.path
-    });
-    tree.sort_by(|left, right| left.path.cmp(&right.path));
-    let readme = if let Some(entry) = tree.iter().find(|entry| is_readme(&entry.path)) {
-        library
-            .git
-            .file_up_to(&name, &sha, &entry.path, library.max_file_bytes)
-            .await?
-            .and_then(|bytes| String::from_utf8(bytes).ok())
-            .map(|text| library.redact(&text))
-            .unwrap_or_default()
+    let latest = browse.at.is_none();
+    let (repo, sha) = if let Some(sha) = browse.at {
+        let repo = library.git.repository(&name).await?;
+        if repo.full_name != name {
+            return Err(WebError::NotFound);
+        }
+        (repo, Some(sha))
     } else {
-        String::new()
+        library.current(&name).await?
     };
-    render(Files {
-        files: tree
-            .into_iter()
-            .filter_map(|entry| Some((file_url(&name, &sha, &entry.path)?, entry.path)))
-            .collect(),
-        readme,
-    })
+    let mut page = Files {
+        name: library.redact(&name),
+        repo_url: repository_path(&name).map_err(|_| WebError::NotFound)?,
+        branch: String::new(),
+        revision: String::new(),
+        crumbs: Vec::new(),
+        entries: Vec::new(),
+        readme: String::new(),
+    };
+    let Some(sha) = sha else {
+        return render(page);
+    };
+    let folder = browse.dir.unwrap_or_default();
+    if !folder.is_empty() && (!valid_git_path(&folder) || library.redact(&folder) != folder) {
+        return Err(WebError::NotFound);
+    }
+    let prefix = if folder.is_empty() {
+        String::new()
+    } else {
+        format!("{folder}/")
+    };
+    let mut entries = BTreeMap::new();
+    for entry in library.git.tree(&name, &sha).await? {
+        let Some(relative) = entry
+            .path
+            .strip_prefix(&prefix)
+            .filter(|path| !path.is_empty())
+        else {
+            continue;
+        };
+        if !valid_git_path(&entry.path) || library.redact(&entry.path) != entry.path {
+            continue;
+        }
+        let leaf = relative.split('/').next().unwrap_or(relative);
+        let directory = relative != leaf || entry.kind == "tree";
+        entries
+            .entry((!directory, leaf.to_owned()))
+            .or_insert_with(|| {
+                let (kind, url) = if directory {
+                    (
+                        "Folder",
+                        Some(browse_url(&page.repo_url, &sha, &format!("{prefix}{leaf}"))),
+                    )
+                } else if entry.kind == "blob" && matches!(entry.mode.as_str(), "100644" | "100755")
+                {
+                    ("File", file_url(&name, &sha, &entry.path))
+                } else if entry.mode == "120000" {
+                    ("Symbolic link", None)
+                } else {
+                    ("Submodule", None)
+                };
+                BrowseEntry {
+                    name: leaf.to_owned(),
+                    url,
+                    kind,
+                    directory,
+                }
+            });
+    }
+    if !folder.is_empty() && entries.is_empty() {
+        return Err(WebError::NotFound);
+    }
+    page.entries = entries.into_values().collect();
+    if folder.is_empty()
+        && let Some(entry) = page
+            .entries
+            .iter()
+            .find(|entry| !entry.directory && entry.url.is_some() && is_readme(&entry.name))
+    {
+        page.readme = library
+            .git
+            .file_up_to(&name, &sha, &entry.name, library.max_file_bytes)
+            .await?
+            .and_then(|bytes| preview_text(&bytes).map(|text| library.redact(text)))
+            .unwrap_or_default();
+    }
+    page.revision = sha.chars().take(7).collect();
+    if latest {
+        page.branch = library.redact(&repo.default_branch);
+    }
+    page.crumbs = breadcrumbs(&page.repo_url, &sha, &folder);
+    render(page)
 }
 
 #[derive(Template)]
 #[template(path = "file.html")]
 struct File {
+    name: String,
     repo_url: String,
     path: String,
-    lines: Vec<String>,
+    filename: String,
+    revision: String,
+    crumbs: Vec<(String, String)>,
+    text: Option<String>,
+}
+
+fn preview_text(bytes: &[u8]) -> Option<&str> {
+    std::str::from_utf8(bytes).ok().filter(|text| {
+        !text
+            .bytes()
+            .any(|byte| byte.is_ascii_control() && !matches!(byte, b'\t' | b'\r' | b'\n' | 12))
+    })
 }
 
 async fn file(
@@ -718,29 +859,24 @@ async fn file(
 ) -> Result<Html<String>, WebError> {
     let name = full_name(owner, repo)?;
     let repo = library.git.repository(&name).await?;
-    let entry = Entry {
-        path: path.clone(),
-        kind: "blob".into(),
-        mode: "100644".into(),
-        size: None,
-        sha: None,
-    };
-    if repo.full_name != name
-        || !supported(&entry, library.max_file_bytes)
-        || library.redact(&path) != path
-    {
+    if repo.full_name != name || !valid_git_path(&path) || library.redact(&path) != path {
         return Err(WebError::NotFound);
     }
-    let bytes = library
+    let text = library
         .git
         .file_up_to(&name, &sha, &path, library.max_file_bytes)
         .await?
-        .ok_or(WebError::NotFound)?;
-    let text = std::str::from_utf8(&bytes).map_err(|_| WebError::NotFound)?;
+        .and_then(|bytes| preview_text(&bytes).map(|text| library.redact(text)));
+    let base = repository_path(&name).map_err(|_| WebError::NotFound)?;
+    let (folder, filename) = path.rsplit_once('/').unwrap_or(("", &path));
     render(File {
-        repo_url: repository_path(&name).map_err(|_| WebError::NotFound)?,
+        name: library.redact(&name),
+        crumbs: breadcrumbs(&base, &sha, folder),
+        repo_url: base,
+        filename: filename.to_owned(),
+        revision: sha.chars().take(7).collect(),
         path,
-        lines: library.redact(text).lines().map(str::to_owned).collect(),
+        text,
     })
 }
 
@@ -781,6 +917,38 @@ async fn refresh(
         Ok((StatusCode::ACCEPTED, "Refresh queued.").into_response())
     } else {
         Ok(Redirect::to(&repository_path(&name).map_err(|_| WebError::NotFound)?).into_response())
+    }
+}
+
+async fn sync_all(
+    State(library): State<Arc<Library>>,
+    headers: HeaderMap,
+) -> Result<Response, WebError> {
+    let count = library.sync_mirrors(None).await?;
+    let message = match count {
+        0 => "No active pull mirrors to sync.".to_owned(),
+        1 => "Sync requested for 1 pull mirror.".to_owned(),
+        _ => format!("Sync requested for {count} pull mirrors."),
+    };
+    Ok(sync_response(&headers, "/", message))
+}
+
+async fn sync_repo(
+    State(library): State<Arc<Library>>,
+    Path((owner, repo)): Path<(String, String)>,
+    headers: HeaderMap,
+) -> Result<Response, WebError> {
+    let name = full_name(owner, repo)?;
+    let url = repository_path(&name).map_err(|_| WebError::NotFound)?;
+    library.sync_mirrors(Some(&name)).await?;
+    Ok(sync_response(&headers, &url, "Sync requested.".to_owned()))
+}
+
+fn sync_response(headers: &HeaderMap, redirect: &str, message: String) -> Response {
+    if headers.contains_key("hx-request") {
+        (StatusCode::ACCEPTED, message).into_response()
+    } else {
+        Redirect::to(redirect).into_response()
     }
 }
 

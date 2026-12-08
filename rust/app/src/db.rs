@@ -71,11 +71,7 @@ pub(crate) async fn record_repository(
     host_id: i64,
     head_sha: Option<&str>,
 ) -> Result<(), DbError> {
-    sqlx::query("DELETE FROM repositories WHERE full_name = ? AND host_id <> ?")
-        .bind(full_name)
-        .bind(host_id)
-        .execute(&mut *connection)
-        .await?;
+    forget_replaced_repository(connection, full_name, host_id).await?;
     sqlx::query(
         "INSERT INTO repositories (full_name, host_id, head_sha) VALUES (?, ?, ?)
                 ON CONFLICT(full_name) DO UPDATE SET head_sha = excluded.head_sha",
@@ -85,6 +81,19 @@ pub(crate) async fn record_repository(
     .bind(head_sha)
     .execute(&mut *connection)
     .await?;
+    Ok(())
+}
+
+pub(crate) async fn forget_replaced_repository(
+    connection: &mut sqlx::SqliteConnection,
+    full_name: &str,
+    host_id: i64,
+) -> Result<(), DbError> {
+    sqlx::query("DELETE FROM repositories WHERE full_name = ? AND host_id <> ?")
+        .bind(full_name)
+        .bind(host_id)
+        .execute(&mut *connection)
+        .await?;
     Ok(())
 }
 

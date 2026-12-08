@@ -1,14 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Code · {{ name }} · Lanolin{% endblock %}
+{% block body %}
+<header>
+  <p class="back"><a href="/">Repositories</a></p>
+  <h1>{{ name }}</h1>
+</header>
+<nav class="repo-nav" aria-label="Repository">
+  <a href="{{ repo_url }}">Ask</a>
+  <a href="{{ repo_url }}/files" aria-current="page">Code</a>
+</nav>
+<section class="code-panel" aria-label="Files">
+  {% if !crumbs.is_empty() %}
+  <header class="code-toolbar">
+    <nav class="breadcrumbs" aria-label="File path">
+      {% for (label, href) in crumbs %}
+      {% if !loop.first %}<span aria-hidden="true">/</span>{% endif %}
+      {% if loop.last %}<span aria-current="location">{{ label }}</span>{% else %}<a href="{{ href }}">{{ label }}</a>{% endif %}
+      {% endfor %}
+    </nav>
+    <div class="revision">
+      {% if !branch.is_empty() %}<span>{{ branch }}</span>{% endif %}
+      <code title="Commit">{{ revision }}</code>
+    </div>
+  </header>
+  {% endif %}
+  {% if entries.is_empty() %}
+  <p class="file-notice">This repository has no files on its default branch.</p>
+  {% else %}
+  <ul class="file-list" role="list">
+    {% for entry in entries %}
+    <li>
+      {% if let Some(href) = entry.url %}<a class="file-entry" href="{{ href }}">{% else %}<span class="file-entry">{% endif %}
+        <span class="file-icon{% if entry.directory %} folder-icon{% endif %}" aria-hidden="true"></span>
+        <span class="entry-name">{{ entry.name }}</span>
+        <span class="entry-kind">{{ entry.kind }}</span>
+      {% if entry.url.is_some() %}</a>{% else %}</span>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</section>
 {% if !readme.is_empty() %}
-<h2>README</h2>
-<pre class="readme">{{ readme }}</pre>
+<section class="code-panel">
+  <header class="code-toolbar"><h2>README</h2></header>
+  <pre class="readme">{{ readme }}</pre>
+</section>
 {% endif %}
-<h2>Files</h2>
-{% if files.is_empty() %}
-<p>No readable files are available.</p>
-{% else %}
-<ul class="file-list">
-{% for (url, name) in files %}
-  <li><a href="{{ url }}">{{ name }}</a></li>
-{% endfor %}
-</ul>
-{% endif %}
+{% endblock %}

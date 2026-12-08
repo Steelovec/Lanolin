@@ -40,7 +40,7 @@ set +a
 cargo run --manifest-path rust/app/Cargo.toml -- serve
 ```
 
-Open [the local UI](http://127.0.0.1:7080). Lanolin prepares accessible repositories and updates the index after default-branch changes. Pick a repository and ask a question when chat is ready. Use **Refresh now** in the repository menu for an immediate check, or **Work queue** to see background jobs.
+Open [the local UI](http://127.0.0.1:7080). Use **Sync now** on the repository list to pull changes for all active mirrors, or open a mirror and sync it individually. In each repository, **Code** opens the file browser and **Ask** opens chat. Lanolin prepares accessible repositories and updates the index after default-branch changes. Use **Work queue** to see background jobs.
 
 `check-provider` and `describe PATH [--private]` also run as standalone commands. `propose` queues local metadata work for a running server to process. The former `apply` workflow that wrote descriptions and topics to Forgejo has been retired.
 
